@@ -1,0 +1,6 @@
+plugins { id 'com.android.application' }
+android {
+  namespace 'com.flask.timer'
+  compileSdk 34
+  defaultConfig { applicationId 'com.flask.timer'; minSdk 26; targetSdk 33; versionCode 1; versionName '1.0' }
+}
