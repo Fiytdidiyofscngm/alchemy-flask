@@ -62,7 +62,6 @@ public class MainActivity extends Activity {
   @JavascriptInterface public void start() { runOnUiThread(() -> {
     if (appName().isEmpty()) { chooseApp(); return; }
     if (!usageAllowed()) { startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)); return; }
-    if (!Settings.canDrawOverlays(this)) { startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName()))); return; }
     if (s.getLong("ms", 0) >= total() * 1000L) s.edit().putLong("ms", 0).putInt("hrs", 0).apply();
     s.edit().putBoolean("armed", true).apply();
     startForegroundService(new Intent(this, FollowService.class));
