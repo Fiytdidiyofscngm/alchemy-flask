@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Alchemy Flask Timer</title>
+<meta name="claude:search" content="A focus study timer shown as a glass alchemy flask that fills with liquid and changes color as time passes. Pick a length, start, pause, or drag a preview slider. Also a pomodoro-style potion timer on a dark slate background.">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f1419;--ink:#e8e4da;--mute:#8d99a6;--brass:#c9a45c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Alegreya,Georgia,serif;text-align:center}
+main{max-width:420px;margin:auto;padding:12px 16px 24px}
+#time{font-size:56px;font-weight:700;font-variant-numeric:lining-nums tabular-nums;line-height:1.1}
+#status{color:var(--mute);min-height:1.4em}
+canvas{display:block;width:100%;max-width:360px;aspect-ratio:3/4;max-height:56vh;object-fit:contain;margin:0 auto}
+.row{display:flex;gap:10px;justify-content:center;margin:10px 0}
+button,select{font:inherit;font-size:18px;color:var(--ink);background:transparent;border:1px solid var(--brass);border-radius:8px;padding:8px 18px}
+#go{background:var(--brass);color:var(--bg);font-weight:700;min-width:130px}
+option{background:var(--bg)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+label{display:block;color:var(--mute);margin-top:14px}
+input[type=range]{width:100%;accent-color:var(--brass)}
+.custom{align-items:center}.custom input{width:64px;font:inherit;font-size:18px;color:var(--ink);background:transparent;border:1px solid var(--brass);border-radius:8px;padding:8px;text-align:center}
+h2{font-size:20px;color:var(--brass);margin:22px 0 4px}
+</style>
+</head>
+<body>
+<main>
+<div id="time" role="timer">25:00</div>
+<div id="status" aria-live="polite">Ready to brew</div>
+<canvas id="c" width="360" height="480" role="img" aria-label="Flask filling with focus time"></canvas>
+<div class="row"><button id="pick">Choose study app</button></div>
+<div class="row">
+<button id="go">Start</button>
+<button id="reset">Reset</button>
+<select id="len" aria-label="Session length"><option value="1">1 min</option><option value="25" selected>25 min</option><option value="45">45 min</option><option value="60">1 hour</option><option value="120">2 hours</option><option value="300">5 hours</option><option value="600">10 hours</option><option value="1200">20 hours</option></select>
+</div>
+<div class="row custom"><input id="hh" type="number" min="0" max="99" inputmode="numeric" aria-label="Hours" placeholder="0"> h <input id="mm" type="number" min="0" max="59" inputmode="numeric" aria-label="Minutes" placeholder="0"> min <button id="set">Set time</button></div>
+<h2>Distraction alert</h2>
+<div class="row"><button id="dpick">Choose distracting apps</button></div>
+<div class="row custom">Alert after <input id="dm" type="number" min="1" max="600" inputmode="numeric" aria-label="Minutes"> min <button id="wt">Turn on</button></div>
+<label for="dbg">Test slider: <span id="pct">0</span>%</label>
+<input id="dbg" type="range" min="0" max="100" step="0.5" value="0">
+</main>
+<script>
+const $=id=>document.getElementById(id),cv=$('c'),x=cv.getContext('2d');
+const dpr=Math.min(devicePixelRatio||1,2);cv.width=360*dpr;cv.height=480*dpr;x.scale(dpr,dpr);
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let total=1500,done=0,running=false,started=0,preview=false,energy=.35,t=0,rise=0,last=performance.now(),burst=[],full=false;
+const rnd=(a,b)=>a+Math.random()*(b-a),clamp=v=>Math.max(0,Math.min(1,v)),mix=(a,b,k)=>a+(b-a)*k;
+const make=(n)=>Array.from({length:n},(_,i)=>({a:Math.random(),b:Math.random(),i}));
+const bubbles=make(12),vapor=make(4),crystals=make(4),sparks=make(5),orbs=make(5);
+const elapsed=()=>running?Math.min(total,done+(performance.now()-started)/1000):done;
+
+function start(){if(done>=total){done=0;full=false}preview=false;running=true;started=performance.now();ui('Brewing')}
+function pause(msg){if(!running)return;done=elapsed();running=false;ui(msg||'Paused')}
+function ui(s){$('status').textContent=s;$('go').textContent=running?'Pause':done>=total?'Brew again':done>0?'Resume':'Start'}
+$('go').onclick=()=>running?pause():start();
+$('reset').onclick=()=>{running=false;done=0;full=false;preview=false;burst=[];ui('Ready to brew')};
+$('len').onchange=e=>{total=e.target.value*60;$('reset').onclick()};
+$('dbg').oninput=e=>{running=false;preview=true;done=total*e.target.value/100;if(done<total)full=false;ui('Previewing')};
+let test=null,back;
+function sync(){total=App.total();preview=test!==null;done=preview?total*test/100:App.elapsed();if(done<total)full=false;
+  const n=App.appName(),on=App.armed();show(total/60);
+  const dc=App.distractCount();$('dpick').textContent=dc?dc+' distracting apps chosen':'Choose distracting apps';
+  $('wt').textContent=App.watching()?'Turn off':'Turn on';
+  if(document.activeElement!==$('dm'))$('dm').value=App.watchMin();
+  $('pick').textContent=n?'Study app: '+n:'Choose study app';
+  $('go').textContent=on?'Pause':done>=total?'Brew again':done>0?'Resume':'Start';
+  $('status').textContent=done>=total?'Elixir complete. Well done!':on?'Open '+n+' to brew':'Paused';
+  if(preview)$('status').textContent='Previewing'}
+$('dbg').oninput=e=>{clearTimeout(back);test=+e.target.value};
+$('dbg').onchange=()=>back=setTimeout(()=>{test=null;burst=[]},3000);
+$('dpick').onclick=()=>App.chooseDistract();
+$('wt').onclick=()=>App.setWatch(!App.watching(),Math.floor(+$('dm').value||0));
+$('pick').onclick=()=>{App.pause();App.chooseApp()};
+$('go').onclick=()=>App.armed()?App.pause():App.start();
+$('reset').onclick=()=>{burst=[];App.reset()};
+$('len').onchange=e=>App.setTotal(e.target.value*60);
+
+/* colors: [bottom, top] per stage */
+const stages=[['#e6a23c','#e6a23c'],['#34d399','#34d399'],['#38bdf8','#38bdf8'],['#fbbf24','#a855f7']];
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+function color(p,k,alpha=1){
+  let c=hex(stages[0][k]);
+  for(let s=1;s<4;s++){const w=clamp((p-s*25+5)/10),n=hex(stages[s][k]);c=c.map((v,i)=>mix(v,n[i],w))}
+  const g=c[0]*.3+c[1]*.59+c[2]*.11,sat=clamp((energy-.35)/.65)*.6+.4;
+  return `rgba(${c.map(v=>mix(g,v,sat)|0)},${alpha})`;
+}
+function flask(){
+  x.beginPath();x.moveTo(152,92);x.lineTo(152,193.6);
+  x.arc(180,300,110,Math.atan2(-106.4,-28),Math.atan2(-106.4,28),true);
+  x.lineTo(208,92);x.closePath();
+}
+function dot(px,py,r,fill){x.fillStyle=fill;x.beginPath();x.arc(px,py,Math.max(0,r),0,7);x.fill()}
+function glow(px,py,r,p,a){const g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,color(p,0,a));g.addColorStop(1,color(p,1,0));dot(px,py,r,g)}
+function stand(front){
+  x.strokeStyle='#c9a45c';x.lineWidth=7;x.lineCap='round';
+  x.beginPath();x.ellipse(180,380,79,13,0,front?0:Math.PI,front?Math.PI:Math.PI*2);x.stroke();
+  if(!front)return;
+  x.beginPath();x.moveTo(101,380);x.lineTo(78,448);x.moveTo(259,380);x.lineTo(282,448);x.stroke();
+  x.lineWidth=11;x.strokeStyle='#a8843f';x.beginPath();x.moveTo(62,453);x.lineTo(298,453);x.stroke();
+}
+
+function draw(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;sync();
+  const el=elapsed(),p=el/total*100;
+  if(running&&el>=total){done=total;running=false;ui('Elixir complete. Well done!')}
+  if(p>=99.99&&!full){full=true;burst=Array.from({length:14},()=>({x:180,y:80,vx:rnd(-110,110),vy:rnd(-150,20),life:1}));if(preview)$('status').textContent='Elixir complete'}
+  energy+=((running||App.armed()||preview||full?1:.35)-energy)*Math.min(1,dt*3);
+  const move=(energy-.25)*(calm?.3:1);t+=dt*move;
+  const w=s=>clamp((p-s+4)/8),level=396-p*2.71,pulse=Math.sin(t*2.5);
+  rise+=dt*move*(.07+w(25)*.1);
+  x.clearRect(0,0,360,480);
+  glow(180,300,175+w(75)*pulse*14,p,(.14+p*.001+w(75)*.12)*energy);
+  stand(false);
+
+  x.save();flask();x.clip();
+  const surf=px=>level+Math.sin(px/26+t*2.4)*4+Math.sin(px/13-t*1.7)*1.5;
+  x.beginPath();x.moveTo(60,420);for(let px=60;px<=300;px+=6)x.lineTo(px,surf(px));x.lineTo(300,420);
+  const g=x.createLinearGradient(0,410,0,level);g.addColorStop(0,color(p,0,.9));g.addColorStop(1,color(p,1,.65));
+  x.fillStyle=g;x.fill();x.save();x.clip();
+  glow(180,370,110,p,.5*energy);
+  const depth=405-level;
+  bubbles.forEach(b=>{const k=(b.b+rise*(.6+b.a))%1;
+    dot(180+(b.a-.5)*(depth<60?90:160)+Math.sin(t*2+b.i)*4,405-k*depth,1.5+b.a*2.5,`rgba(255,255,255,${.45*(1-k*.5)})`)});
+  if(w(50))crystals.forEach(c=>{
+    const cx=125+c.i*37,cy=Math.max(level+28,340+(c.i%2)*30-20),r=9+c.b*7;
+    x.save();x.translate(cx,cy+Math.sin(t+c.i)*5);x.rotate(t*.35*(c.i%2?1:-1)+c.i);x.globalAlpha=w(50);
+    x.shadowColor='#fff';x.shadowBlur=w(75)*14*energy;
+    x.fillStyle='rgba(255,255,255,.28)';x.strokeStyle='rgba(255,255,255,.7)';x.lineWidth=1;
+    x.beginPath();x.moveTo(0,-r*1.5);x.lineTo(r*.7,0);x.lineTo(0,r*1.5);x.lineTo(-r*.7,0);x.closePath();x.fill();x.stroke();x.restore()});
+  if(w(75)&&!burst.length)orbs.forEach(o=>{for(let j=0;j<6;j++){const a=t*1.4+o.i*1.26-j*.11,R=35+o.a*55;
+    dot(180+Math.cos(a)*R,Math.max(level+12,320+Math.sin(a)*R*.55),3-j*.4,`rgba(255,236,170,${w(75)*(.8-j*.12)})`)}});
+  x.restore();x.restore();
+
+  if(!burst.length){
+    vapor.forEach(v=>{const k=(v.b+t*.16)%1,a=w(25)*.2*Math.sin(k*Math.PI)*energy;if(!a)return;
+      x.strokeStyle=color(p,1,a);x.lineWidth=5;x.beginPath();
+      const vx=165+v.i*10,vy=Math.min(level,190)-k*90;
+      x.moveTo(vx,vy+30);x.bezierCurveTo(vx-14,vy+18,vx+14,vy+10,vx+Math.sin(t+v.i)*8,vy);x.stroke()});
+    sparks.forEach(s=>{const k=(s.b+t*.7)%1,a=w(50)*(1-k)*energy;
+      dot(180+(s.a-.5)*(18+k*55),150-k*45+s.i*6,1.8,`rgba(220,245,255,${a})`)});
+  }
+
+  /* glass */
+  flask();x.strokeStyle='rgba(200,225,240,.55)';x.lineWidth=2.5;x.stroke();
+  x.fillStyle='rgba(200,225,240,.04)';x.fill();
+  x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=7;
+  x.beginPath();x.arc(180,300,94,2.75,3.85);x.stroke();
+  x.lineWidth=3;x.beginPath();x.moveTo(161,102);x.lineTo(161,180);x.stroke();
+  x.beginPath();x.arc(180,300,97,.3,.75);x.strokeStyle='rgba(255,255,255,.15)';x.stroke();
+  x.fillStyle='rgba(200,225,240,.5)';x.fillRect(146,88,68,7);
+  if(full)glow(180,76,70+pulse*8,p,.8);
+  x.fillStyle='#a8754a';x.beginPath();x.moveTo(153,62);x.lineTo(207,62);x.lineTo(202,93);x.lineTo(158,93);x.fill();
+  x.fillStyle='rgba(60,35,20,.5)';[[165,71],[186,79],[196,68],[173,85]].forEach(([a,b])=>x.fillRect(a,b,4,2));
+  stand(true);
+
+  burst.forEach(s=>{s.life-=dt*.6;s.x+=s.vx*dt;s.y+=s.vy*dt;s.vy+=120*dt;const r=6*s.life;
+    if(r>0){x.strokeStyle=`rgba(255,225,140,${s.life})`;x.lineWidth=2;x.beginPath();x.moveTo(s.x-r,s.y);x.lineTo(s.x+r,s.y);x.moveTo(s.x,s.y-r);x.lineTo(s.x,s.y+r);x.stroke()}});
+  burst=burst.filter(s=>s.life>0);
+
+  const left=Math.ceil(total-el);
+  const two=n=>String(n).padStart(2,'0'),h=Math.floor(left/3600);
+  $('time').textContent=h?`${h}:${two(Math.floor(left/60)%60)}:${two(left%60)}`:`${Math.floor(left/60)}:${two(left%60)}`;
+  $('pct').textContent=Math.floor(p);
+  if(!preview)$('dbg').value=p;
+  requestAnimationFrame(draw);
+}
+function show(m){const l=$('len');if(![...l.options].some(o=>+o.value===m))l.add(new Option(Math.floor(m/60)+' h '+m%60+' min',m));l.value=m}
+$('set').onclick=()=>{const m=Math.floor(Math.max(0,+$('hh').value||0))*60+Math.floor(Math.max(0,+$('mm').value||0));
+  if(!m){$('status').textContent='Enter hours or minutes first';return}
+  show(m);$('len').onchange({target:{value:m}})};
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
