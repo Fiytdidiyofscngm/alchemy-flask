@@ -11,7 +11,7 @@ import java.util.HashSet;
 
 public class FollowService extends Service {
   final Handler h = new Handler(Looper.getMainLooper());
-  SharedPreferences s; TextView strip; String front = ""; long last, query, dms; boolean was;
+  SharedPreferences s; TextView strip; String front = ""; long last, query, dms, run; boolean was;
   public IBinder onBind(Intent i) { return null; }
   public void onCreate() {
     s = getSharedPreferences("t", 0);
@@ -53,7 +53,17 @@ public class FollowService extends Service {
     boolean awake = getSystemService(PowerManager.class).isInteractive() && !getSystemService(KeyguardManager.class).isKeyguardLocked();
     boolean on = armed && awake && front.equals(s.getString("pkg", ""));
     long mono = SystemClock.elapsedRealtime(), total = s.getInt("total", 1500) * 1000L, ms = s.getLong("ms", 0);
-    if (on && was) ms = Math.min(total, ms + mono - last);
+    String day = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date());
+    long d = mono - last;
+    if (on && was) {
+      ms = Math.min(total, ms + d); run += d;
+      s.edit().putLong("d_" + day, s.getLong("d_" + day, 0) + d).apply();
+      if (run >= 3600000L) s.edit().putBoolean("h_" + day, true).apply();
+    } else if (!on) {
+      if (was && armed) s.edit().putInt("p_" + day, s.getInt("p_" + day, 0) + 1).apply();
+      run = 0;
+    }
+    s.edit().putLong("run", run).apply();
     if (watch && awake && s.getStringSet("dpk", new HashSet<String>()).contains(front)) dms += mono - last; else dms = 0;
     last = mono; was = on;
 
