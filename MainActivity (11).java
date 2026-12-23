@@ -1,0 +1,86 @@
+package com.flask.timer;
+import android.app.*;
+import android.content.*;
+import android.content.pm.ResolveInfo;
+import android.net.Uri;
+import android.os.*;
+import android.provider.Settings;
+import android.webkit.*;
+import java.util.*;
+
+public class MainActivity extends Activity {
+  SharedPreferences s;
+  public void onCreate(Bundle b) {
+    super.onCreate(b);
+    s = getSharedPreferences("t", 0);
+    WebView w = new WebView(this);
+    w.getSettings().setJavaScriptEnabled(true);
+    w.addJavascriptInterface(this, "App");
+    w.loadUrl("file:///android_asset/index.html");
+    setContentView(w);
+    if (Build.VERSION.SDK_INT >= 33) requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1);
+    if (armed() || watching()) startForegroundService(new Intent(this, FollowService.class));
+  }
+  boolean usageAllowed() {
+    AppOpsManager a = (AppOpsManager) getSystemService(APP_OPS_SERVICE);
+    return a.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), getPackageName()) == AppOpsManager.MODE_ALLOWED;
+  }
+  @JavascriptInterface public int total() { return s.getInt("total", 1500); }
+  @JavascriptInterface public double elapsed() { return s.getLong("ms", 0) / 1000.0; }
+  @JavascriptInterface public boolean armed() { return s.getBoolean("armed", false); }
+  @JavascriptInterface public boolean watching() { return s.getBoolean("watch", false); }
+  @JavascriptInterface public int watchMin() { return s.getInt("wmin", 15); }
+  @JavascriptInterface public int distractCount() { return s.getStringSet("dpk", new HashSet<String>()).size(); }
+  @JavascriptInterface public String appName() { return s.getString("name", ""); }
+  @JavascriptInterface public void setTotal(int t) { pause(); s.edit().putInt("total", t).putLong("ms", 0).putInt("hrs", 0).apply(); }
+  @JavascriptInterface public void reset() { setTotal(total()); }
+  @JavascriptInterface public void pause() {
+    s.edit().putBoolean("armed", false).apply();
+    if (!watching()) stopService(new Intent(this, FollowService.class));
+  }
+  @JavascriptInterface public void start() { runOnUiThread(() -> {
+    if (appName().isEmpty()) { chooseApp(); return; }
+    if (!usageAllowed()) { startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)); return; }
+    if (!Settings.canDrawOverlays(this)) { startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName()))); return; }
+    if (s.getLong("ms", 0) >= total() * 1000L) s.edit().putLong("ms", 0).putInt("hrs", 0).apply();
+    s.edit().putBoolean("armed", true).apply();
+    startForegroundService(new Intent(this, FollowService.class));
+  }); }
+  List<ResolveInfo> apps() {
+    List<ResolveInfo> l = getPackageManager().queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0);
+    l.sort(Comparator.comparing(r -> r.loadLabel(getPackageManager()).toString().toLowerCase()));
+    return l;
+  }
+  @JavascriptInterface public void chooseApp() { runOnUiThread(() -> {
+    List<ResolveInfo> l = apps();
+    String[] names = new String[l.size()];
+    for (int i = 0; i < names.length; i++) names[i] = l.get(i).loadLabel(getPackageManager()).toString();
+    new AlertDialog.Builder(this).setTitle("Which app do you study in?").setItems(names, (d, i) ->
+      s.edit().putString("name", names[i]).putString("pkg", l.get(i).activityInfo.packageName).apply()).show();
+  }); }
+  @JavascriptInterface public void chooseDistract() { runOnUiThread(() -> {
+    List<ResolveInfo> l = apps();
+    Set<String> cur = new HashSet<String>(s.getStringSet("dpk", new HashSet<String>()));
+    String[] names = new String[l.size()], pk = new String[l.size()];
+    boolean[] chk = new boolean[l.size()];
+    for (int i = 0; i < names.length; i++) {
+      names[i] = l.get(i).loadLabel(getPackageManager()).toString();
+      pk[i] = l.get(i).activityInfo.packageName;
+      chk[i] = cur.contains(pk[i]);
+    }
+    new AlertDialog.Builder(this).setTitle("Which apps distract you?")
+      .setMultiChoiceItems(names, chk, (d, i, c) -> { if (c) cur.add(pk[i]); else cur.remove(pk[i]); })
+      .setPositiveButton("Save", (d, i) -> s.edit().putStringSet("dpk", cur).apply()).show();
+  }); }
+  @JavascriptInterface public void setWatch(boolean on, int min) { runOnUiThread(() -> {
+    if (!on) {
+      s.edit().putBoolean("watch", false).apply();
+      if (!armed()) stopService(new Intent(this, FollowService.class));
+      return;
+    }
+    if (min < 1 || distractCount() == 0) { android.widget.Toast.makeText(this, "Choose apps and a number of minutes first", android.widget.Toast.LENGTH_LONG).show(); return; }
+    if (!usageAllowed()) { startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)); return; }
+    s.edit().putBoolean("watch", true).putInt("wmin", min).apply();
+    startForegroundService(new Intent(this, FollowService.class));
+  }); }
+}
