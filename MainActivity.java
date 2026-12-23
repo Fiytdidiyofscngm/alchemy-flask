@@ -15,6 +15,7 @@ public class MainActivity extends Activity {
     s = getSharedPreferences("t", 0);
     WebView w = new WebView(this);
     w.getSettings().setJavaScriptEnabled(true);
+    w.getSettings().setDomStorageEnabled(true);
     w.addJavascriptInterface(this, "App");
     w.loadUrl("file:///android_asset/index.html");
     setContentView(w);
@@ -34,7 +35,27 @@ public class MainActivity extends Activity {
   @JavascriptInterface public String appName() { return s.getString("name", ""); }
   @JavascriptInterface public void setTotal(int t) { pause(); s.edit().putInt("total", t).putLong("ms", 0).putInt("hrs", 0).apply(); }
   @JavascriptInterface public void reset() { setTotal(total()); }
+  String day() { return new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date()); }
+  @JavascriptInterface public int runSec() { return (int) (s.getLong("run", 0) / 1000); }
+  @JavascriptInterface public String log() {
+    try {
+      org.json.JSONObject o = new org.json.JSONObject();
+      for (Map.Entry<String, ?> e : s.getAll().entrySet()) {
+        String k = e.getKey();
+        if (k.startsWith("d_") || k.startsWith("p_") || k.startsWith("h_")) {
+          String d = k.substring(2);
+          org.json.JSONObject j = o.optJSONObject(d);
+          if (j == null) { j = new org.json.JSONObject(); o.put(d, j); }
+          if (k.charAt(0) == 'd') j.put("s", ((Long) e.getValue()) / 1000);
+          else if (k.charAt(0) == 'p') j.put("p", ((Integer) e.getValue()).intValue());
+          else j.put("h", 1);
+        }
+      }
+      return o.toString();
+    } catch (Exception x) { return "{}"; }
+  }
   @JavascriptInterface public void pause() {
+    if (armed()) s.edit().putInt("p_" + day(), s.getInt("p_" + day(), 0) + 1).apply();
     s.edit().putBoolean("armed", false).apply();
     if (!watching()) stopService(new Intent(this, FollowService.class));
   }
