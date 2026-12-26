@@ -43,6 +43,12 @@ public class FollowService extends Service {
     catch (Exception e) { return "this app"; }
   }
   final Runnable tick = new Runnable() { public void run() {
+    String sd = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date(System.currentTimeMillis() - 3 * 3600000L)), prev = s.getString("sd", "");
+    if (!sd.equals(prev)) {
+      SharedPreferences.Editor ed = s.edit().putString("sd", sd);
+      if (!prev.isEmpty()) { ed.putBoolean("armed", false).putLong("ms", 0).putInt("hrs", 0).putLong("run", 0); run = 0; was = false; }
+      ed.apply();
+    }
     boolean armed = s.getBoolean("armed", false), watch = s.getBoolean("watch", false);
     if (!armed && !watch) { stopSelf(); return; }
     long now = System.currentTimeMillis();
@@ -53,7 +59,7 @@ public class FollowService extends Service {
     boolean awake = getSystemService(PowerManager.class).isInteractive() && !getSystemService(KeyguardManager.class).isKeyguardLocked();
     boolean on = armed && awake && front.equals(s.getString("pkg", ""));
     long mono = SystemClock.elapsedRealtime(), total = s.getInt("total", 1500) * 1000L, ms = s.getLong("ms", 0);
-    String day = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date());
+    String day = sd;
     long d = mono - last;
     if (on && was) {
       ms = Math.min(total, ms + d); run += d;
