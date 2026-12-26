@@ -76,7 +76,7 @@ nav button{flex:1;border:0;border-radius:0;padding:14px 0;color:var(--mute)}nav 
 <canvas id="mc" width="360" height="270" role="img" aria-label="Money making machine"></canvas>
 <p id="rate"></p><div>Cash waiting in the tray</div><div class="big" id="tray">$0</div><button id="collect">Collect into my bag</button>
 <h2>Counting machine</h2><div class="cm"><div id="cnt" class="led">$0</div><button id="count">Count my bag</button><p id="cmsg"></p></div>
-<label><input id="fx" type="checkbox" checked> Counting sounds</label>
+<label><input id="fx" type="checkbox" checked> Machine sounds</label>
 <h2>Bank vault</h2><div>Cash in your bag: <b id="bag">$0</b></div>
 <canvas id="vc" width="360" height="270" role="img" aria-label="Bank vault"></canvas>
 <div id="vstate"></div>
@@ -229,7 +229,7 @@ function records(log){const days=[...new Set([...Object.keys(log),...Object.keys
     return `<div class="rec">${sn?`<img src="${sn.img}" alt="Flask ${sn.pct}% full">`:'<div class="noimg"></div>'}<div><b>${new Date(d+'T12:00').toLocaleDateString('en',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</b><br>${Math.floor(s/3600)}h ${Math.floor(s/60)%60}m studied<br>Flask ${sn?sn.pct:0}% full<br>${v.p||0} pauses</div></div>`}).join('')||'<p>No records yet. Start the timer, then study in your study app.</p>'}
 
 /* ===== ANIMATED MONEY MACHINE + VAULT (drawn in code) ===== */
-let mrun=0,vt='open',vinit=0,sw=1,bl=0,men=0,mt=0,mlast=performance.now();
+let earn=0,ea=0,bc=0,snd=null,sndOn=0,beat=0,chingT=0,nbuf=null,vt='open',vinit=0,sw=1,bl=0,men=0,mt=0,mlast=performance.now();
 const vis={},io2=new IntersectionObserver(es=>es.forEach(e=>vis[e.target.id]=e.isIntersecting)),mcv=$('mc'),vcv=$('vc'),mg=mcv.getContext('2d'),vg=vcv.getContext('2d');
 [[mcv,mg],[vcv,vg]].forEach(([c,g])=>{c.width=360*dpr;c.height=270*dpr;g.scale(dpr,dpr);io2.observe(c)});
 const mv=(a,b,d)=>a<b?Math.min(b,a+d):Math.max(b,a-d),BR=['#f0d58c','#b8903f','#6b4f1d'],ST=['#dfe3e8','#8b95a0','#4b5560'];
@@ -245,7 +245,7 @@ function tube(g,x,y,w,h,c,en,t,k){g.save();rr(g,x,y,w,h,w/2.4,'#cfe8ff22','#cfe8
   for(let i=0;i<4;i++){const u=(t*.5+i/4+k*.3)%1;g.fillStyle='#fff';g.beginPath();g.arc(x+w*(.3+.4*((i*37)%10)/10),y+h-u*h,2,0,7);g.fill()}
   if(en>.1){g.strokeStyle=c;g.lineWidth=2;g.beginPath();g.moveTo(x+w/2,y+6);for(let j=1;j<6;j++)g.lineTo(x+w/2+Math.sin(t*20+j*k+j*9)*w*.35,y+6+j*(h-12)/5);g.stroke()}
   g.restore();rr(g,x-4,y-5,w+8,9,3,lin(g,0,y-5,0,y+4,BR));rr(g,x-4,y+h-4,w+8,9,3,lin(g,0,y+h-4,0,y+h+5,BR))}
-function drawMachine(g,t,en){g.clearRect(0,0,360,270);const a=t*3;
+function drawMachine(g,t,en,ea){g.clearRect(0,0,360,270);const a=t*3;
   if(en>.05){const r=g.createRadialGradient(180,140,10,180,140,190);r.addColorStop(0,`rgba(255,200,90,${.28*en})`);r.addColorStop(1,'rgba(255,200,90,0)');g.fillStyle=r;g.fillRect(0,0,360,270)}
   rr(g,40,198,260,58,8,lin(g,0,198,0,256,['#2f6b4f','#1c3f2f']),'#0008');rr(g,52,210,110,38,5,null,'#c9a45c');rr(g,178,210,110,38,5,null,'#c9a45c');g.fillStyle='#e8cf8a';g.beginPath();g.arc(150,229,4,0,7);g.arc(190,229,4,0,7);g.fill();
   g.strokeStyle='#c46b3a';g.lineWidth=6;g.beginPath();g.moveTo(96,52);g.quadraticCurveTo(123,28,150,46);g.moveTo(240,78);g.lineTo(240,92);g.stroke();
@@ -271,7 +271,7 @@ function drawMachine(g,t,en){g.clearRect(0,0,360,270);const a=t*3;
   for(let i=0;i<4;i++)rr(g,306+i*3,226-i*4,34,10,2,'#6fcf8d','#1d6b3a',1);
   if(en>.05)for(let i=0;i<5;i++){const u=(t*.55+i/5)%1;g.save();g.globalAlpha=en*Math.min(1,u*8)*(1-Math.max(0,u-.85)*6.6);g.translate(300+u*40,186+u*22+u*u*12);g.rotate(u*.5);rr(g,-12,-6,24,12,2,'#7fd49a','#1d6b3a',1);g.fillStyle='#1d6b3a';g.font='bold 8px monospace';g.fillText('$',-2,3);g.restore()}
   g.globalCompositeOperation='source-atop';g.fillStyle=`rgba(10,14,18,${(1-en)*.45})`;g.fillRect(0,0,360,270);g.globalCompositeOperation='source-over';
-  [['#ff4d4d',1-en],['#ffb03a',en*(.5+.5*Math.sin(t*4))],['#5cff8a',en]].forEach(([c,al],i)=>{const x=198+i*17;g.fillStyle='#10161d';g.beginPath();g.arc(x,163,6.5,0,7);g.fill();g.globalAlpha=Math.max(.12,al);g.shadowColor=c;g.shadowBlur=10*al;g.fillStyle=c;g.beginPath();g.arc(x,163,5,0,7);g.fill();g.globalAlpha=1;g.shadowBlur=0})}
+  [['#ff4d4d',1-ea],['#ffb03a',en*(.5+.5*Math.sin(t*4))],['#5cff8a',ea]].forEach(([c,al],i)=>{const x=198+i*17;g.fillStyle='#10161d';g.beginPath();g.arc(x,163,6.5,0,7);g.fill();g.globalAlpha=Math.max(.12,al);g.shadowColor=c;g.shadowBlur=10*al;g.fillStyle=c;g.beginPath();g.arc(x,163,5,0,7);g.fill();g.globalAlpha=1;g.shadowBlur=0})}
 function drawVault(g,s,b,q){g.clearRect(0,0,360,270);const wa=b*2.6;
   g.fillStyle=lin(g,0,0,0,270,['#3d3c38','#24231f']);g.fillRect(0,0,360,270);
   [60,300].forEach(x=>{const r=g.createRadialGradient(x,6,2,x,6,80);r.addColorStop(0,'rgba(255,220,150,.45)');r.addColorStop(1,'rgba(255,220,150,0)');g.fillStyle=r;g.fillRect(x-80,0,160,90);g.fillStyle='#ffe3a3';g.fillRect(x-10,0,20,5)});
@@ -294,14 +294,23 @@ function drawVault(g,s,b,q){g.clearRect(0,0,360,270);const wa=b*2.6;
   g.save();g.translate(208,141);g.fillStyle='#d9b86a';g.beginPath();g.arc(0,0,17,0,7);g.fill();g.strokeStyle='#6d5420';g.lineWidth=2;g.stroke();g.rotate(-wa*1.5);for(let i=0;i<12;i++){g.rotate(Math.PI/6);g.beginPath();g.moveTo(11,0);g.lineTo(15,0);g.stroke()}g.beginPath();g.moveTo(0,0);g.lineTo(0,-10);g.lineWidth=3;g.stroke();g.restore();
   const lc=b>.5?'#ff4d4d':'#4de37a';g.fillStyle=lc;g.shadowColor=lc;g.shadowBlur=10;g.beginPath();g.arc(208,92,5,0,7);g.fill();g.shadowBlur=0;g.restore();
   if(s>0)rr(g,H-192*cs-12*Math.sin(th),38,12*Math.sin(th),206,2,'#2f2e2b')}
-function loop2(now){const dt=Math.min(.05,(now-mlast)/1000);mlast=now;men+=((mrun?1:0)-men)*Math.min(1,dt*2.5);mt+=dt*men*(calm?.4:1);
+function sndStart(){try{ac=ac||new AudioContext();ac.resume();if(!snd){const m=ac.createGain(),o=ac.createOscillator(),f=ac.createBiquadFilter();o.type='sawtooth';o.frequency.value=55;f.type='lowpass';f.frequency.value=260;m.gain.value=0;o.connect(f);f.connect(m);m.connect(ac.destination);o.start();
+  nbuf=ac.createBuffer(1,2205,44100);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);snd={m}}
+  snd.m.gain.setTargetAtTime(.5,ac.currentTime,.15)}catch(e){}}
+function sndStop(){try{snd&&snd.m.gain.setTargetAtTime(0,ac.currentTime,.08);setTimeout(()=>{if(!sndOn&&ac)ac.suspend()},500)}catch(e){}}
+function clack(th){try{const t0=ac.currentTime;if(th){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(95,t0);o.frequency.exponentialRampToValueAtTime(45,t0+.12);g.gain.setValueAtTime(.8,t0);g.gain.exponentialRampToValueAtTime(.001,t0+.15);o.connect(g);g.connect(snd.m);o.start(t0);o.stop(t0+.16)}
+  else{const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nbuf;f.type='bandpass';f.frequency.value=1200+Math.random()*700;g.gain.value=.6;s.connect(f);f.connect(g);g.connect(snd.m);s.start(t0)}}catch(e){}}
+function ching(){try{const t0=ac.currentTime;[1568,2093].forEach((fr,i)=>{const o=ac.createOscillator(),g=ac.createGain(),a=t0+i*.07;o.type='triangle';o.frequency.value=fr;g.gain.setValueAtTime(.001,a);g.gain.linearRampToValueAtTime(.35,a+.01);g.gain.exponentialRampToValueAtTime(.001,a+.35);o.connect(g);g.connect(snd.m);o.start(a);o.stop(a+.4)})}catch(e){}}
+function loop2(now){const dt=Math.min(.05,(now-mlast)/1000);mlast=now;men+=(1-men)*Math.min(1,dt*2.5);ea+=((earn?1:0)-ea)*Math.min(1,dt*2.5);mt+=dt*men*(calm?.4:1);
   const r=dt*1.1;if(vt==='open'){bl=mv(bl,0,r*1.4);if(bl<.03)sw=mv(sw,1,r)}else{sw=mv(sw,0,r);if(sw<.02)bl=mv(bl,vt==='locked'?1:0,r*1.4)}
-  if(vis.mc)drawMachine(mg,mt,men);if(vis.vc)drawVault(vg,sw,bl,Math.min(12,Math.floor(Math.log10(banked()+1)*1.5)));requestAnimationFrame(loop2)}
+  const want=vis.mc&&$('fx').checked&&men>.05;if(want&&!sndOn){sndOn=1;sndStart()}else if(!want&&sndOn){sndOn=0;sndStop()}
+  if(sndOn&&snd){beat+=dt*men*(ea>.5?4:2.4);while(beat>=1){beat-=1;clack(++bc%4===0)}if(ea>.5){chingT+=dt;if(chingT>=1){chingT-=1;ching()}}}
+  if(vis.mc)drawMachine(mg,mt,men,ea);if(vis.vc)drawVault(vg,sw,bl,Math.min(12,Math.floor(Math.log10(banked()+1)*1.5)));requestAnimationFrame(loop2)}
 requestAnimationFrame(loop2);
 /* ===== MONEY: $1,000 per active study second = $1 per millisecond ===== */
 const usd=n=>'$'+Math.floor(n).toLocaleString('en-US'),D=()=>Store.d;let earned=0,prevMs=0,counting=0,ac,mode='';
 const banked=()=>D().boxes.reduce((a,b)=>a+b.a,0),carry=()=>D().carry||0,tray=()=>Math.max(0,earned-banked()-carry());
-function tick(f){if(!$('fx').checked)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.value=.05;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.05);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.05);navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
+function tick(f){if(!$('fx').checked)return;try{ac=ac||new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.value=.05;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.05);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.05);navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
 function boxes(){const g=$('boxes');g.innerHTML=D().boxes.length?'':'<p>No boxes yet. Add one below.</p>';$('bal').textContent=usd(banked());
   D().boxes.forEach(b=>{const e=document.createElement('div');e.className='box';
     e.innerHTML='<div class="door"><div>🔒</div><input class="bn" aria-label="Box name"><div class="amt"></div></div><button class="dep">Put my bag in</button><button class="wd">Take out all</button><button class="rm">Remove box</button>';
@@ -322,8 +331,8 @@ $('vclose').onclick=()=>setV('closed');$('vopen').onclick=()=>setV('open');$('vl
 $('vok').onclick=()=>{const v=$('code').value;if(!/^\d{4}$/.test(v)){$('vmsg').textContent='Use exactly 4 digits';return}
   if(mode==='set'){D().code=v;mode='';setV('locked')}else if(v===D().code){mode='';setV('open')}else{$('vmsg').textContent='Wrong code';return}$('code').value=''};
 $('vforgot').onclick=()=>{let n=10;const t=setInterval(()=>{$('vmsg').textContent='Resetting the lock in '+n+'s...';if(!n--){clearInterval(t);D().code='';mode='';setV('closed')}},1000)};
-function money(){earned=App.activeMs();const run=earned>prevMs;prevMs=earned;mrun=run;
-  $('rate').textContent=run?'RUNNING: +$1,000 every second':'Idle. Study in your study app to run the machine.';$('tray').textContent=usd(tray());$('bag').textContent=usd(carry())}
+function money(){earned=App.activeMs();const run=earned>prevMs;prevMs=earned;earn=run;
+  $('rate').textContent=run?'EARNING: +$1,000 every second':'Demo mode: the machine runs, but money grows only while you study in your study app.';$('tray').textContent=usd(tray());$('bag').textContent=usd(carry())}
 function poll(){try{App.checkReset()}catch(e){}let log={};try{log=JSON.parse(App.log())}catch(e){}snap(ymd());records(log)}
 const pg=$('pager'),tabs=document.querySelectorAll('nav button');
 tabs.forEach((b,i)=>b.onclick=()=>pg.scrollTo({left:i*pg.clientWidth,behavior:'smooth'}));
