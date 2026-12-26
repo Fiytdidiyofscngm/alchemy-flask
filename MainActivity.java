@@ -35,7 +35,20 @@ public class MainActivity extends Activity {
   @JavascriptInterface public String appName() { return s.getString("name", ""); }
   @JavascriptInterface public void setTotal(int t) { pause(); s.edit().putInt("total", t).putLong("ms", 0).putInt("hrs", 0).apply(); }
   @JavascriptInterface public void reset() { setTotal(total()); }
-  String day() { return new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date()); }
+  String day() { return new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date(System.currentTimeMillis() - 3 * 3600000L)); }
+  @JavascriptInterface public long activeMs() {
+    long t = 0;
+    for (Map.Entry<String, ?> e : s.getAll().entrySet()) if (e.getKey().startsWith("d_")) t += (Long) e.getValue();
+    return t;
+  }
+  @JavascriptInterface public void checkReset() {
+    String d = day(), prev = s.getString("sd", "");
+    if (d.equals(prev)) return;
+    SharedPreferences.Editor ed = s.edit().putString("sd", d);
+    if (!prev.isEmpty()) ed.putBoolean("armed", false).putLong("ms", 0).putInt("hrs", 0).putLong("run", 0);
+    ed.apply();
+    if (!prev.isEmpty() && !watching()) stopService(new Intent(this, FollowService.class));
+  }
   @JavascriptInterface public int runSec() { return (int) (s.getLong("run", 0) / 1000); }
   @JavascriptInterface public String log() {
     try {
