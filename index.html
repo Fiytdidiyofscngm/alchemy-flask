@@ -28,20 +28,27 @@ h2{font-size:20px;color:var(--brass);margin:22px 0 4px}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0b0f13;border-top:1px solid #2a323b}
 nav button{flex:1;border:0;border-radius:0;padding:14px 0;color:var(--mute)}nav .on{color:var(--brass)}
 .rec{display:flex;gap:12px;text-align:left;margin:12px auto;max-width:420px;line-height:1.35}.rec img,.noimg{width:90px;height:120px;border-radius:10px;background:#1a222b;flex:none}
-.card{width:150px;aspect-ratio:200/280;position:relative;cursor:pointer;transform:perspective(700px) rotateX(var(--rx,var(--gx,0deg))) rotateY(var(--ry,var(--gy,0deg)));transition:transform .12s}
-.in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .6s}.flipped .in{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:9%;overflow:hidden}.face svg{width:100%;height:100%;display:block}
-.back{transform:rotateY(180deg);background:#10161d;border:3px solid;padding:10px;font-size:14px;text-align:left;line-height:1.5}
-.note{width:100%;font:inherit;font-size:14px;color:var(--ink);background:#1a222b;border:1px solid #333;border-radius:6px;padding:4px;margin-top:6px}
-.holo{position:absolute;inset:0;pointer-events:none;mix-blend-mode:color-dodge;opacity:.28;background:linear-gradient(115deg,transparent 15%,#ff3cac 35%,#2bd2ff 50%,#fffb7d 65%,transparent 85%);background-size:250% 250%;background-position:var(--mx,50%) var(--my,50%)}
-.l .holo,.foil .holo{opacity:.65}.sil .art{filter:brightness(0)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;justify-items:center}.slot{width:150px;min-height:210px}
-.chip{font-size:15px;padding:5px 12px;border-radius:99px;margin:3px}.chip.on{background:var(--brass);color:var(--bg)}
-h3{color:var(--brass);text-align:left;margin:18px 0 8px}.fuse{font-size:14px;padding:4px 10px;margin-top:6px}
-#tease{display:flex;gap:12px;align-items:center;justify-content:center;margin-top:14px;color:var(--mute)}#tease .card{width:70px;cursor:default}
-#modal{position:fixed;inset:0;background:#000d;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:9}
-#modal .card{width:230px;animation:pop .9s cubic-bezier(.2,1.3,.4,1)}@keyframes pop{from{transform:perspective(700px) rotateY(180deg) scale(.2);opacity:0}}
-.conf span{position:fixed;top:-24px;animation:fall 2.6s linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+#mach{width:100%;max-width:340px}.spin,.spin2,.bill{animation-play-state:paused;transform-box:fill-box;transform-origin:center}
+.spin{animation:rot 1s linear infinite}.spin2{animation:rot 1s linear infinite reverse}.bill{animation:out 1.6s linear infinite;opacity:0}.bill:nth-of-type(2){animation-delay:.5s}.bill:nth-of-type(3){animation-delay:1s}
+.run .spin,.run .spin2,.run .bill{animation-play-state:running}@keyframes rot{to{transform:rotate(360deg)}}@keyframes out{0%{transform:translateX(-36px);opacity:0}20%{opacity:1}100%{transform:translateX(60px);opacity:0}}
+#lamp{fill:#5b1f1f}.run #lamp{fill:#5cff8a}.big{font-size:34px;font-weight:700;color:#83d19b;font-variant-numeric:tabular-nums}
+.cm{background:linear-gradient(#59636e,#2c333b);border-radius:14px;padding:14px;max-width:360px;margin:auto;border:2px solid #0008}
+.led{background:#06110a;color:#5cff8a;font:700 32px/1.3 ui-monospace,monospace;border-radius:8px;padding:6px 10px;text-shadow:0 0 8px #5cff8a;margin-bottom:10px;overflow-x:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:10px 0}
+.door{background:linear-gradient(#aab4be,#69737d);color:#10161d;border-radius:10px;padding:8px;border:2px solid #0008}
+.bn{width:100%;font:inherit;font-weight:700;text-align:center;background:#fff5;border:0;border-radius:6px;color:#10161d;margin:4px 0}.amt{font-weight:700;font-size:18px}
+.box button{width:100%;font-size:14px;padding:6px;margin-top:6px}button:disabled{opacity:.4}
+#mach.mw{max-width:520px}.mw,.vw{position:relative;overflow:hidden;border-radius:12px;aspect-ratio:1344/756;width:100%;max-width:520px;margin:10px auto;border:2px solid #0008;background:#000}
+.mw img,.vin img{width:100%;display:block}.mw img{filter:brightness(.5) saturate(.6);transition:filter .8s}.mw.run img{filter:none;animation:shake .25s linear infinite}@keyframes shake{50%{transform:translate(.2%,.25%)}}
+.gl{position:absolute;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(#b6ffc4dd,transparent 65%);mix-blend-mode:screen;opacity:0}
+.run .gl{opacity:1;animation:pulse 1.2s ease-in-out infinite}@keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.3);opacity:.55}}
+.lp{position:absolute;width:3%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);opacity:0}.run .lp{opacity:1;animation:blink .7s steps(2) infinite}@keyframes blink{50%{opacity:.25}}
+.fb{position:absolute;left:68%;top:70%;font-size:22px;opacity:0}.run .fb{animation:fly 1.6s ease-out infinite}@keyframes fly{0%{transform:translate(0,0) rotate(0);opacity:0}15%{opacity:1}100%{transform:translate(70px,-90px) rotate(45deg);opacity:0}}
+.vin{position:absolute;inset:0;transform-origin:0 0;transition:transform .9s ease}.closed .vin,.locked .vin{transform:translate(-17.2%,-34.3%) scale(1.6)}
+.plate{position:absolute;left:56.5%;top:8%;width:31%;height:86%;background:linear-gradient(90deg,#55534e,#7a776f,#55534e);opacity:0;transition:opacity .4s .5s}.closed .plate,.locked .plate{opacity:1}
+.vdoor{position:absolute;left:28.4%;top:20%;width:27.4%;height:65.5%;transform-origin:100% 50%;transform:scaleX(0);transition:transform .8s ease .3s}.closed .vdoor,.locked .vdoor{transform:scaleX(1)}
+.vdoor svg{width:100%;height:100%;display:block}.wheel{transform-box:fill-box;transform-origin:center;transition:transform .8s}.locked .wheel{transform:rotate(120deg)}.lamp2{fill:#3a8f4e}.locked .lamp2{fill:#e53e3e}
+#code{width:130px;font:inherit;font-size:18px;text-align:center;color:var(--ink);background:transparent;border:1px solid var(--brass);border-radius:8px;padding:8px}
 </style>
 </head>
 <body>
@@ -63,14 +70,26 @@ h3{color:var(--brass);text-align:left;margin:18px 0 8px}.fuse{font-size:14px;pad
 <div class="row custom">Alert after <input id="dm" type="number" min="1" max="600" inputmode="numeric" aria-label="Minutes"> min <button id="wt">Turn on</button></div>
 <label for="dbg">Test slider: <span id="pct">0</span>%</label>
 <input id="dbg" type="range" min="0" max="100" step="0.5" value="0">
-<div id="tease"></div></main></section>
-<section id="bind"><h2>Card binder</h2><p id="bsum"></p><div id="fl"></div>
-<label><input id="fx" type="checkbox" checked> Sound &amp; haptics</label>
-<div id="bgrid"></div>
-<p>Test drop: <button class="chip" data-t="c">Common</button><button class="chip" data-t="r">Rare</button><button class="chip" data-t="m">Mythic</button><button class="chip" data-t="l">Legendary</button></p></section>
-</div>
-<nav><button>Records</button><button class="on">Timer</button><button>Cards</button></nav>
-<div id="modal"></div>
+</main></section>
+<section id="bind"><h2>Money machine</h2>
+<div class="mw" id="mach"><img src="machine.jpg" alt="Steampunk money machine">
+<i class="gl" style="left:47%;top:13%;width:16%"></i><i class="gl" style="left:30%;top:13%;width:9%"></i><i class="gl" style="left:38%;top:9%;width:9%;background:radial-gradient(#ffe38acc,transparent 65%)"></i><i class="gl" style="left:64%;top:34%;width:8%;background:radial-gradient(#ffe38acc,transparent 65%)"></i>
+<i class="lp" style="left:48%;top:53%;background:#ffa63a;box-shadow:0 0 10px #ffa63a"></i><i class="lp" style="left:52%;top:52%;background:#5cff8a;box-shadow:0 0 10px #5cff8a"></i><i class="lp" style="left:66%;top:46%;background:#ff4d4d;box-shadow:0 0 10px #ff4d4d"></i>
+<b class="fb">💵</b><b class="fb" style="animation-delay:.4s">💵</b><b class="fb" style="animation-delay:.8s">💵</b><b class="fb" style="animation-delay:1.2s">💵</b></div>
+<p id="rate"></p><div>Cash waiting in the tray</div><div class="big" id="tray">$0</div><button id="collect">Collect into my bag</button>
+<h2>Counting machine</h2><div class="cm"><div id="cnt" class="led">$0</div><button id="count">Count my bag</button><p id="cmsg"></p></div>
+<label><input id="fx" type="checkbox" checked> Counting sounds</label>
+<h2>Bank vault</h2><div>Cash in your bag: <b id="bag">$0</b></div>
+<div class="vw open" id="vw"><div class="vin"><img src="vault.jpg" alt="Bank vault"><div class="plate"></div><div class="vdoor"><svg viewBox="0 0 100 134" preserveAspectRatio="none"><defs><linearGradient id="dg" x1="0" x2="1"><stop offset="0" stop-color="#8b8a86"/><stop offset=".5" stop-color="#b3b1ab"/><stop offset="1" stop-color="#6e6c67"/></linearGradient></defs>
+<rect width="100" height="134" rx="6" fill="url(#dg)" stroke="#2b2a28" stroke-width="2"/><rect x="6" y="6" width="88" height="122" rx="4" fill="none" stroke="#c9a45c" stroke-width="4"/>
+<g fill="#4a4843"><circle cx="13" cy="16" r="2.5"/><circle cx="87" cy="16" r="2.5"/><circle cx="13" cy="118" r="2.5"/><circle cx="87" cy="118" r="2.5"/><circle cx="13" cy="67" r="2.5"/></g>
+<circle cx="42" cy="67" r="26" fill="#2f2e2b" stroke="#c9a45c" stroke-width="3"/><g class="wheel"><circle cx="42" cy="67" r="20" fill="none" stroke="#d9b86a" stroke-width="3"/><path d="M42 47v40M22 67h40M28 53l28 28M56 53l-28 28" stroke="#d9b86a" stroke-width="3"/><circle cx="42" cy="67" r="5" fill="#d9b86a"/></g>
+<circle cx="80" cy="67" r="9" fill="#d9b86a" stroke="#6d5420" stroke-width="2"/><path d="M80 60v14M73 67h14" stroke="#6d5420" stroke-width="1.5"/><circle class="lamp2" cx="80" cy="30" r="4" stroke="#000a"/></svg></div></div></div>
+<div id="vstate"></div>
+<div class="row"><button id="vclose">Close door</button><button id="vopen">Open door</button><button id="vlock">Lock</button><button id="vunlock">Unlock</button></div>
+<div id="vcode" hidden><input id="code" type="password" inputmode="numeric" maxlength="4" aria-label="4-digit code" placeholder="4 digits"> <button id="vok">OK</button> <button id="vforgot">Forgot code</button><p id="vmsg"></p></div>
+<div id="inside"><div>Stored inside: <b id="bal">$0</b></div><div id="boxes" class="grid"></div><button id="addbox">+ Add box (unlimited)</button></div></section>
+<nav><button>Records</button><button class="on">Timer</button><button>Money</button></nav>
 <script>
 const $=id=>document.getElementById(id),cv=$('c'),x=cv.getContext('2d');
 const dpr=Math.min(devicePixelRatio||1,2);cv.width=360*dpr;cv.height=480*dpr;x.scale(dpr,dpr);
@@ -200,108 +219,52 @@ function show(m){const l=$('len');if(![...l.options].some(o=>+o.value===m))l.add
 $('set').onclick=()=>{const m=Math.floor(Math.max(0,+$('hh').value||0))*60+Math.floor(Math.max(0,+$('mm').value||0));
   if(!m){$('status').textContent='Enter hours or minutes first';return}
   show(m);$('len').onchange({target:{value:m}})};
-/* ===== 1. CATALOG SCHEMA: [id, name, genre, tier, art(emoji or image URL)] ===== */
-const TIERS={c:{n:'Common',t:'CONGRATS! 1 HOUR',c:['#eef2f6','#8f9aa6','#c9d1d9']},r:{n:'Rare',t:'CONGRATS! 6 HOURS',c:['#f5d77a','#2f8fd8','#b8892b']},m:{n:'Mythic',t:'CONGRATS! 10 HOURS',c:['#c58bff','#7a2fd0','#fbbf24']},l:{n:'Legendary',t:'CONGRATS! 12 HOURS',c:['#ff4d6d','#9d0b2e','#fff1a8']}};
-const GENRES={anime:'Anime',hero:'Superhero',scifi:'Sci-Fi',game:'Gaming',toon:'Cartoon',beast:'Creature'};
-const GCOL={anime:'#6b3a1d',hero:'#1d3f7a',scifi:'#3d1d6b',game:'#2d6b2f',toon:'#a1481f',beast:'#1f6b6b'};
-const CATALOG=[['a1','Sail-Away Rookie','anime','c','🏴‍☠️'],['a2','Ronin Blademaster','anime','r','🥷'],['a3','Dark-Energy Fighter','anime','m','🦹'],['a4','Grand Tide Captain','anime','l','🤴'],
-['h1','Garage Tinkerer','hero','c','🧑‍🔧'],['h2','Iron-Suit Genius','hero','r','🤖'],['h3','Mystic Sorcerer','hero','m','🧙'],['h4','Cosmic Guardian','hero','l','🦸'],
-['s1','Flashlight Kid','scifi','c','🧒'],['s2','Synth Survivor','scifi','r','🧑‍🎤'],['s3','Portal Warrior','scifi','m','🧝'],['s4','Telekinetic Captain','scifi','l','🧑‍🚀'],
-['g1','Blocky Builder','game','c','👷'],['g2','Diamond Pickaxe Miner','game','r','⛏️'],['g3','Mossy Stone Golem','game','m','🗿'],['g4','Voxel King','game','l','🫅'],
-['t1','Cheerful Sidekick','toon','c','🐶'],['t2','Adventure Raccoon','toon','r','🦝'],['t3','Mischief Mascot','toon','m','🐰'],['t4','Triumphant Lion Captain','toon','l','🦁'],
-['b1','Spark Mouse','beast','c','🐭'],['b2','Ember Drake','beast','r','🦎'],['b3','Holo Unicorn','beast','m','🦄'],['b4','Radiant Ultimate Dragon','beast','l','🐲']];
-const DEF=Object.fromEntries(CATALOG.map(c=>[c[0],c])),pad=n=>String(n).padStart(2,'0');
-const ymd=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-
-/* ===== 2. PERSISTENCE: cards [{uid,id,foil,day,ts,min,pauses,note}], claimed {day:{tier:1}}, snaps {day:{pct,img}} ===== */
-const Store={k:'flask.cards.v1',d:null,onChange:null, /* onChange: plug a backend sync here */
-  load(){try{this.d=JSON.parse(localStorage.getItem(this.k))}catch(e){}this.d=this.d||{};['cards'].forEach(k=>this.d[k]=this.d[k]||[]);this.d.claimed=this.d.claimed||{};this.d.snaps=this.d.snaps||{}},
-  save(){try{localStorage.setItem(this.k,JSON.stringify(this.d))}catch(e){}this.onChange&&this.onChange(this.d)}};
-Store.load();
-
-/* ===== 3. MILESTONE HOOK: feed it your timer numbers; one award per tier per calendar day ===== */
-const Milestones={onTimer(s){const m=Math.floor(s.daySec/60);
-  if(s.runSec>=3600||s.hourDone)award('c',s.day,m,s.pauses);
-  [[6,'r'],[10,'m'],[12,'l']].forEach(([h,t])=>{if(s.daySec>=h*3600)award(t,s.day,m,s.pauses)})}};
-const queue=[];let modal=0;
-function award(tier,day,min,pauses,force){const cl=Store.d.claimed[day]=Store.d.claimed[day]||{};if(cl[tier]&&!force)return;cl[tier]=1;
-  const pool=CATALOG.filter(c=>c[3]===tier),own=new Set(Store.d.cards.map(k=>k.id)),fresh=pool.filter(c=>!own.has(c[0])),src=fresh.length&&Math.random()<.7?fresh:pool;
-  const def=src[Math.floor(Math.random()*src.length)],k={uid:Date.now()+Math.random(),id:def[0],foil:false,day:ymd(),ts:Date.now(),min,pauses,note:''};
-  Store.d.cards.push(k);Store.save();queue.push(k);if(!modal)showNext()}
-
-/* ===== 4. CARD COMPONENT (anchor + compass + curved ribbon frame, tilt, holo, flip) ===== */
-function cardEl(c,o={}){const T=TIERS[c[3]],[a,b,d]=T.c,u='g'+Math.random().toString(36).slice(2,7),m=o.meta,e=document.createElement('div');
-  e.className=`card ${c[3]}${o.foil?' foil':''}${o.sil?' sil':''}`;
-  const back=m?`<div class="face back" style="border-color:${a}"><b>${c[1]}</b><br>${T.n} · ${GENRES[c[2]]}${o.foil?' · Foil':''}<br>📅 ${m.day}<br>⏱ ${Math.floor(m.min/60)}h ${m.min%60}m active<br>⏸ ${m.pauses} pauses<input class="note" placeholder="Subject / note (optional)"></div>`:'';
-  const art=/^(https?:|data:)/.test(c[4])?`<image href="${c[4]}" x="24" y="66" width="152" height="134" loading="lazy"/>`:`<text class="art" x="100" y="168" font-size="84" text-anchor="middle">${c[4]}</text>`;
-  e.innerHTML=`<div class="in"><div class="face"><svg viewBox="0 0 200 280"><defs><linearGradient id="${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".5" stop-color="${b}"/><stop offset="1" stop-color="${d}"/></linearGradient><path id="${u}p" d="M16 57Q100 31 184 57"/></defs>
-<rect x="3" y="3" width="194" height="274" rx="20" fill="url(#${u})"/><rect x="12" y="12" width="176" height="256" rx="13" fill="#10161d"/>
-<rect x="20" y="68" width="160" height="140" rx="10" fill="${GCOL[c[2]]}"/>${art}
-<path d="M8 42Q100 14 192 42L192 66Q100 38 8 66Z" fill="url(#${u})" stroke="#0009"/><text font-size="13" font-weight="700" fill="#10161d" text-anchor="middle"><textPath href="#${u}p" startOffset="50%">${T.t}</textPath></text>
-<text x="100" y="230" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">${o.sil?'???':c[1]}</text><text x="100" y="247" font-size="11" fill="${a}" text-anchor="middle">${T.n} · ${GENRES[c[2]]}${o.foil?' · FOIL ✦':''}</text>
-<text x="26" y="263" font-size="14">⚓</text><text x="174" y="263" font-size="14" text-anchor="end">🧭</text></svg><div class="holo"></div></div>${back}</div>`;
-  if(o.sil)return e;
-  e.onpointermove=ev=>{const r=e.getBoundingClientRect(),px=(ev.clientX-r.left)/r.width,py=(ev.clientY-r.top)/r.height;
-    e.style.setProperty('--ry',(px-.5)*26+'deg');e.style.setProperty('--rx',(.5-py)*26+'deg');e.style.setProperty('--mx',px*100+'%');e.style.setProperty('--my',py*100+'%')};
-  e.onpointerleave=()=>['--rx','--ry','--mx','--my'].forEach(p=>e.style.removeProperty(p));
-  if(m){e.onclick=ev=>{if(ev.target.tagName!=='INPUT')e.classList.toggle('flipped')};
-    const n=e.querySelector('.note');n.value=m.note||'';n.oninput=()=>{m.note=n.value;Store.save()}}
-  return e}
-addEventListener('deviceorientation',ev=>{if(ev.gamma==null)return;const r=document.documentElement.style;r.setProperty('--gy',Math.max(-14,Math.min(14,ev.gamma/3))+'deg');r.setProperty('--gx',Math.max(-14,Math.min(14,(ev.beta-45)/3))+'deg')});
-
-/* ===== 5. REVEAL MODAL ===== */
-let ac;function chime(n){try{ac=ac||new AudioContext();[523,659,784,1047,1319,1568].slice(0,n+3).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t0=ac.currentTime+i*.13;
-  o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.18,t0);g.gain.exponentialRampToValueAtTime(.001,t0+.5);o.connect(g);g.connect(ac.destination);o.start(t0);o.stop(t0+.5)})}catch(e){}}
-function showNext(){const k=queue.shift(),M=$('modal');if(!k){M.style.display='none';modal=0;binder();return}
-  modal=1;const d=DEF[k.id],T=TIERS[d[3]];M.style.display='flex';M.innerHTML='<div class="conf"></div><h2>New card unlocked!</h2>';
-  M.append(cardEl(d,{meta:k}));const b=document.createElement('button');b.textContent=queue.length?'Next card':'Add to binder';b.onclick=showNext;M.append(b);
-  const cf=M.firstChild;for(let i=0;i<18;i++){const s=document.createElement('span');s.textContent=i%2?'✦':'✨';s.style.cssText=`left:${Math.random()*100}vw;color:${T.c[i%3]};animation-delay:${Math.random()*.8}s`;cf.append(s)}
-  if($('fx').checked){chime('cmrl'.indexOf(d[3]));try{navigator.vibrate([60,40,140])}catch(e){}}}
-
-/* ===== 6. BINDER (filters, month sets, lazy render, fuse) ===== */
-const F={r:'',g:''},io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);const x=e.target._x;
-  e.target.append(cardEl(DEF[x.top.id],{foil:x.top.foil,meta:x.top}));
-  if(x.n>1)e.target.insertAdjacentHTML('beforeend',`<div>×${x.n}</div>`);
-  if(x.n>=3&&!x.top.foil){const b=document.createElement('button');b.className='fuse';b.textContent='Fuse 3 → Foil';b.onclick=()=>fuse(x.top.id);e.target.append(b)}}}),{rootMargin:'250px'});
-function fuse(id){const a=Store.d.cards.filter(k=>k.id===id&&!k.foil).slice(0,3);if(a.length<3)return;
-  Store.d.cards=Store.d.cards.filter(k=>!a.includes(k));Store.d.cards.push({...a[0],uid:Date.now()+Math.random(),foil:true});Store.save();binder()}
-function binder(){const box=$('bgrid'),st={};box.innerHTML='';
-  Store.d.cards.forEach(k=>{const key=k.id+(k.foil?'f':'');(st[key]=st[key]||[]).push(k)});
-  $('bsum').textContent=`${new Set(Store.d.cards.map(k=>k.id)).size} of ${CATALOG.length} cards collected`;
-  let mo='',g;Object.values(st).map(a=>({top:a[a.length-1],n:a.length})).filter(x=>{const d=DEF[x.top.id];return(!F.r||d[3]===F.r)&&(!F.g||d[2]===F.g)})
-   .sort((p,q)=>q.top.ts-p.top.ts).forEach(x=>{const m=x.top.day.slice(0,7);
-    if(m!==mo){mo=m;box.insertAdjacentHTML('beforeend',`<h3>${new Date(m+'-02').toLocaleString('en',{month:'long',year:'numeric'})} set</h3>`);g=document.createElement('div');g.className='grid';box.append(g)}
-    const s=document.createElement('div');s.className='slot';s._x=x;g.append(s);io.observe(s)});
-  if(!mo)box.innerHTML='<p>No cards here yet. Study to earn your first one!</p>'}
-(function(){const fl=$('fl');[[Object.entries(TIERS).map(([k,v])=>[k,v.n]),'r'],[Object.entries(GENRES),'g']].forEach(([items,key])=>{
-  const row=document.createElement('div');[['','All'],...items].forEach(([v,n])=>{const b=document.createElement('button');b.className='chip'+(v===''?' on':'');b.textContent=n;
-    b.onclick=()=>{F[key]=v;[...row.children].forEach(c=>c.classList.toggle('on',c===b));binder()};row.append(b)});fl.append(row)});
-  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>award(b.dataset.t,ymd(),90,2,true))})();
-
-/* ===== 7. RECORDS, FLASK SNAPSHOTS, TEASE, POLLING ===== */
+const pad=n=>String(n).padStart(2,'0'),ymd=(d=new Date(Date.now()-108e5))=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); /* study day runs 3 AM to 3 AM */
+const Store={k:'flask.v2',d:null,load(){try{this.d=JSON.parse(localStorage.getItem(this.k))}catch(e){}this.d=this.d||{};
+  if(!this.d.snaps){let o={};try{o=JSON.parse(localStorage.getItem('flask.cards.v1'))||{}}catch(e){}this.d.snaps=o.snaps||{}}
+  this.d.boxes=this.d.boxes||[];if(!this.d.clean){this.d.carry=(this.d.carry||0)+this.d.boxes.reduce((a,b)=>a+b.a,0);this.d.boxes=[];this.d.clean=1}},save(){try{localStorage.setItem(this.k,JSON.stringify(this.d))}catch(e){}}};Store.load();
 let rs='',lastSnap=0;
 function snap(day){const pct=App.elapsed()/App.total()*100,sn=Store.d.snaps[day];if(pct<=0||Date.now()-lastSnap<15000||(sn&&pct<sn.pct))return;lastSnap=Date.now();
   const c=document.createElement('canvas');c.width=120;c.height=160;const g=c.getContext('2d');g.fillStyle='#0f1419';g.fillRect(0,0,120,160);g.drawImage(cv,0,0,120,160);
   Store.d.snaps[day]={pct:Math.round(pct*10)/10,img:c.toDataURL('image/jpeg',.6)};Store.save()}
 function records(log){const days=[...new Set([...Object.keys(log),...Object.keys(Store.d.snaps)])].sort().reverse(),
-  sig=JSON.stringify([log,days.map(d=>(Store.d.snaps[d]||{}).pct),Store.d.cards.length]);if(sig===rs)return;rs=sig;
+  sig=JSON.stringify([log,days.map(d=>(Store.d.snaps[d]||{}).pct)]);if(sig===rs)return;rs=sig;
   let tot=0;Object.values(log).forEach(v=>tot+=v.s||0);
-  $('rsum').innerHTML=`<b>${(tot/3600).toFixed(1)} h</b> studied in total · <b>${Store.d.cards.length}</b> cards`;
+  $('rsum').innerHTML=`<b>${(tot/3600).toFixed(1)} h</b> studied in total`;
   $('rlist').innerHTML=days.map(d=>{const v=log[d]||{},s=v.s||0,sn=Store.d.snaps[d];
     return `<div class="rec">${sn?`<img src="${sn.img}" alt="Flask ${sn.pct}% full">`:'<div class="noimg"></div>'}<div><b>${new Date(d+'T12:00').toLocaleDateString('en',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</b><br>${Math.floor(s/3600)}h ${Math.floor(s/60)%60}m studied<br>Flask ${sn?sn.pct:0}% full<br>${v.p||0} pauses</div></div>`}).join('')||'<p>No records yet. Start the timer, then study in your study app.</p>'}
-function tease(sec){const day=ymd(),cl=Store.d.claimed[day]||{},run=App.runSec(),
-  n=[['c','1 hour without a break',3600-run],['r','6 hours today',21600-sec],['m','10 hours today',36000-sec],['l','12 hours today',43200-sec]].find(x=>!cl[x[0]]),box=$('tease');
-  if(!n){box.textContent="All of today's cards are unlocked!";return}
-  const pool=CATALOG.filter(c=>c[3]===n[0]),d=pool[+day.slice(-2)%pool.length];
-  if(box.dataset.k!==n[0]+d[0]){box.dataset.k=n[0]+d[0];box.innerHTML='';box.append(cardEl(d,{sil:1}));box.insertAdjacentHTML('beforeend','<span id="tt"></span>')}
-  $('tt').textContent=`${TIERS[n[0]].n} card: ${Math.max(0,Math.ceil(n[2]/60))} min to go (${n[1]})`}
-function poll(){let log={};try{log=JSON.parse(App.log())}catch(e){}
-  const day=ymd(),t=log[day]||{};Milestones.onTimer({day,daySec:t.s||0,pauses:t.p||0,runSec:App.runSec(),hourDone:!!t.h});
-  snap(day);tease(t.s||0);records(log)}
+
+/* ===== MONEY: $1,000 per active study second = $1 per millisecond ===== */
+const usd=n=>'$'+Math.floor(n).toLocaleString('en-US'),D=()=>Store.d;let earned=0,prevMs=0,counting=0,ac,mode='';
+const banked=()=>D().boxes.reduce((a,b)=>a+b.a,0),carry=()=>D().carry||0,tray=()=>Math.max(0,earned-banked()-carry());
+function tick(f){if(!$('fx').checked)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.value=.05;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.05);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.05);navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
+function boxes(){const g=$('boxes');g.innerHTML=D().boxes.length?'':'<p>No boxes yet. Add one below.</p>';$('bal').textContent=usd(banked());
+  D().boxes.forEach(b=>{const e=document.createElement('div');e.className='box';
+    e.innerHTML='<div class="door"><div>🔒</div><input class="bn" aria-label="Box name"><div class="amt"></div></div><button class="dep">Put my bag in</button><button class="wd">Take out all</button><button class="rm">Remove box</button>';
+    const n=e.querySelector('.bn'),d=e.querySelector('.dep'),w=e.querySelector('.wd');n.value=b.n;n.oninput=()=>{b.n=n.value;Store.save()};e.querySelector('.amt').textContent=usd(b.a);
+    d.disabled=!(carry()>0);d.onclick=()=>{b.a+=carry();D().carry=0;Store.save();boxes();money()};
+    e.querySelector('.rm').onclick=()=>{D().carry=carry()+b.a;D().boxes=D().boxes.filter(x=>x!==b);Store.save();boxes();money()};w.disabled=!(b.a>0);w.onclick=()=>{D().carry=carry()+b.a;b.a=0;Store.save();boxes();money()};g.append(e)})}
+$('addbox').onclick=()=>{D().boxes.push({n:'Box '+(D().boxes.length+1),a:0});Store.save();boxes()};
+$('collect').onclick=()=>{const t=tray();if(t>0){D().carry=carry()+t;Store.save();boxes();money()}};
+$('count').onclick=()=>{if(counting)return;const target=carry();if(!target){$('cmsg').textContent='Your bag is empty. Collect cash first!';return}
+  counting=1;$('cmsg').textContent='Counting...';const t0=performance.now(),tk=setInterval(()=>tick(1800),70);
+  (function f(now){const k=Math.min(1,(now-t0)/1800);$('cnt').textContent=usd(target*(1-Math.pow(1-k,3)));
+    if(k<1)requestAnimationFrame(f);else{clearInterval(tk);counting=0;$('cnt').textContent=usd(target);$('cmsg').textContent='Counted! Take it to the vault.';tick(1200)}})(t0)};
+/* vault: open / closed / locked */
+function vault(){const v=D().vs||'open';$('vw').className='vw '+v;$('vclose').hidden=v!=='open';$('vopen').hidden=v!=='closed';$('vlock').hidden=v!=='closed';$('vunlock').hidden=v!=='locked';$('inside').hidden=v!=='open';
+  if(!mode)$('vcode').hidden=true;$('vstate').textContent=v==='open'?'Door open. Put your money inside.':v==='closed'?'Door closed, not locked.':'Door locked.'}
+const setV=v=>{D().vs=v;Store.save();vault()},pad2=m=>{mode=m;$('vcode').hidden=false;$('code').value='';$('code').placeholder=m==='set'?'Choose 4 digits':'Enter code';$('vmsg').textContent=''};
+$('vclose').onclick=()=>setV('closed');$('vopen').onclick=()=>setV('open');$('vlock').onclick=()=>pad2('set');$('vunlock').onclick=()=>pad2('enter');
+$('vok').onclick=()=>{const v=$('code').value;if(!/^\d{4}$/.test(v)){$('vmsg').textContent='Use exactly 4 digits';return}
+  if(mode==='set'){D().code=v;mode='';setV('locked')}else if(v===D().code){mode='';setV('open')}else{$('vmsg').textContent='Wrong code';return}$('code').value=''};
+$('vforgot').onclick=()=>{let n=10;const t=setInterval(()=>{$('vmsg').textContent='Resetting the lock in '+n+'s...';if(!n--){clearInterval(t);D().code='';mode='';setV('closed')}},1000)};
+function money(){earned=App.activeMs();const run=earned>prevMs;prevMs=earned;$('mach').classList.toggle('run',run);
+  $('rate').textContent=run?'RUNNING: +$1,000 every second':'Idle. Study in your study app to run the machine.';$('tray').textContent=usd(tray());$('bag').textContent=usd(carry())}
+function poll(){try{App.checkReset()}catch(e){}let log={};try{log=JSON.parse(App.log())}catch(e){}snap(ymd());records(log)}
 const pg=$('pager'),tabs=document.querySelectorAll('nav button');
 tabs.forEach((b,i)=>b.onclick=()=>pg.scrollTo({left:i*pg.clientWidth,behavior:'smooth'}));
 pg.onscroll=()=>{const i=Math.round(pg.scrollLeft/pg.clientWidth);tabs.forEach((b,j)=>b.classList.toggle('on',i===j))};
-pg.scrollLeft=pg.clientWidth;binder();setInterval(poll,1500);poll();
+pg.scrollLeft=pg.clientWidth;boxes();vault();setInterval(money,250);setInterval(poll,1500);poll();money();
 requestAnimationFrame(draw);
 </script>
 </body>
