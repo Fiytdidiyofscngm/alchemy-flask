@@ -16,6 +16,7 @@ public class MainActivity extends Activity {
     WebView w = new WebView(this);
     w.getSettings().setJavaScriptEnabled(true);
     w.getSettings().setDomStorageEnabled(true);
+    w.getSettings().setMediaPlaybackRequiresUserGesture(false);
     w.addJavascriptInterface(this, "App");
     w.loadUrl("file:///android_asset/index.html");
     setContentView(w);
