@@ -49,6 +49,7 @@ nav button{flex:1;border:0;border-radius:0;padding:14px 0;color:var(--mute)}nav 
 .vdoor{position:absolute;left:28.4%;top:20%;width:27.4%;height:65.5%;transform-origin:100% 50%;transform:scaleX(0);transition:transform .8s ease .3s}.closed .vdoor,.locked .vdoor{transform:scaleX(1)}
 .vdoor svg{width:100%;height:100%;display:block}.wheel{transform-box:fill-box;transform-origin:center;transition:transform .8s}.locked .wheel{transform:rotate(120deg)}.lamp2{fill:#3a8f4e}.locked .lamp2{fill:#e53e3e}
 #code{width:130px;font:inherit;font-size:18px;text-align:center;color:var(--ink);background:transparent;border:1px solid var(--brass);border-radius:8px;padding:8px}
+#mc,#vc{display:block;width:100%;max-width:420px;margin:10px auto;border-radius:12px;background:#171c22}
 </style>
 </head>
 <body>
@@ -72,19 +73,12 @@ nav button{flex:1;border:0;border-radius:0;padding:14px 0;color:var(--mute)}nav 
 <input id="dbg" type="range" min="0" max="100" step="0.5" value="0">
 </main></section>
 <section id="bind"><h2>Money machine</h2>
-<div class="mw" id="mach"><img src="machine.jpg" alt="Steampunk money machine">
-<i class="gl" style="left:47%;top:13%;width:16%"></i><i class="gl" style="left:30%;top:13%;width:9%"></i><i class="gl" style="left:38%;top:9%;width:9%;background:radial-gradient(#ffe38acc,transparent 65%)"></i><i class="gl" style="left:64%;top:34%;width:8%;background:radial-gradient(#ffe38acc,transparent 65%)"></i>
-<i class="lp" style="left:48%;top:53%;background:#ffa63a;box-shadow:0 0 10px #ffa63a"></i><i class="lp" style="left:52%;top:52%;background:#5cff8a;box-shadow:0 0 10px #5cff8a"></i><i class="lp" style="left:66%;top:46%;background:#ff4d4d;box-shadow:0 0 10px #ff4d4d"></i>
-<b class="fb">💵</b><b class="fb" style="animation-delay:.4s">💵</b><b class="fb" style="animation-delay:.8s">💵</b><b class="fb" style="animation-delay:1.2s">💵</b></div>
+<canvas id="mc" width="360" height="270" role="img" aria-label="Money making machine"></canvas>
 <p id="rate"></p><div>Cash waiting in the tray</div><div class="big" id="tray">$0</div><button id="collect">Collect into my bag</button>
 <h2>Counting machine</h2><div class="cm"><div id="cnt" class="led">$0</div><button id="count">Count my bag</button><p id="cmsg"></p></div>
 <label><input id="fx" type="checkbox" checked> Counting sounds</label>
 <h2>Bank vault</h2><div>Cash in your bag: <b id="bag">$0</b></div>
-<div class="vw open" id="vw"><div class="vin"><img src="vault.jpg" alt="Bank vault"><div class="plate"></div><div class="vdoor"><svg viewBox="0 0 100 134" preserveAspectRatio="none"><defs><linearGradient id="dg" x1="0" x2="1"><stop offset="0" stop-color="#8b8a86"/><stop offset=".5" stop-color="#b3b1ab"/><stop offset="1" stop-color="#6e6c67"/></linearGradient></defs>
-<rect width="100" height="134" rx="6" fill="url(#dg)" stroke="#2b2a28" stroke-width="2"/><rect x="6" y="6" width="88" height="122" rx="4" fill="none" stroke="#c9a45c" stroke-width="4"/>
-<g fill="#4a4843"><circle cx="13" cy="16" r="2.5"/><circle cx="87" cy="16" r="2.5"/><circle cx="13" cy="118" r="2.5"/><circle cx="87" cy="118" r="2.5"/><circle cx="13" cy="67" r="2.5"/></g>
-<circle cx="42" cy="67" r="26" fill="#2f2e2b" stroke="#c9a45c" stroke-width="3"/><g class="wheel"><circle cx="42" cy="67" r="20" fill="none" stroke="#d9b86a" stroke-width="3"/><path d="M42 47v40M22 67h40M28 53l28 28M56 53l-28 28" stroke="#d9b86a" stroke-width="3"/><circle cx="42" cy="67" r="5" fill="#d9b86a"/></g>
-<circle cx="80" cy="67" r="9" fill="#d9b86a" stroke="#6d5420" stroke-width="2"/><path d="M80 60v14M73 67h14" stroke="#6d5420" stroke-width="1.5"/><circle class="lamp2" cx="80" cy="30" r="4" stroke="#000a"/></svg></div></div></div>
+<canvas id="vc" width="360" height="270" role="img" aria-label="Bank vault"></canvas>
 <div id="vstate"></div>
 <div class="row"><button id="vclose">Close door</button><button id="vopen">Open door</button><button id="vlock">Lock</button><button id="vunlock">Unlock</button></div>
 <div id="vcode" hidden><input id="code" type="password" inputmode="numeric" maxlength="4" aria-label="4-digit code" placeholder="4 digits"> <button id="vok">OK</button> <button id="vforgot">Forgot code</button><p id="vmsg"></p></div>
@@ -234,6 +228,76 @@ function records(log){const days=[...new Set([...Object.keys(log),...Object.keys
   $('rlist').innerHTML=days.map(d=>{const v=log[d]||{},s=v.s||0,sn=Store.d.snaps[d];
     return `<div class="rec">${sn?`<img src="${sn.img}" alt="Flask ${sn.pct}% full">`:'<div class="noimg"></div>'}<div><b>${new Date(d+'T12:00').toLocaleDateString('en',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</b><br>${Math.floor(s/3600)}h ${Math.floor(s/60)%60}m studied<br>Flask ${sn?sn.pct:0}% full<br>${v.p||0} pauses</div></div>`}).join('')||'<p>No records yet. Start the timer, then study in your study app.</p>'}
 
+/* ===== ANIMATED MONEY MACHINE + VAULT (drawn in code) ===== */
+let mrun=0,vt='open',vinit=0,sw=1,bl=0,men=0,mt=0,mlast=performance.now();
+const vis={},io2=new IntersectionObserver(es=>es.forEach(e=>vis[e.target.id]=e.isIntersecting)),mcv=$('mc'),vcv=$('vc'),mg=mcv.getContext('2d'),vg=vcv.getContext('2d');
+[[mcv,mg],[vcv,vg]].forEach(([c,g])=>{c.width=360*dpr;c.height=270*dpr;g.scale(dpr,dpr);io2.observe(c)});
+const mv=(a,b,d)=>a<b?Math.min(b,a+d):Math.max(b,a-d),BR=['#f0d58c','#b8903f','#6b4f1d'],ST=['#dfe3e8','#8b95a0','#4b5560'];
+const lin=(g,x0,y0,x1,y1,st)=>{const l=g.createLinearGradient(x0,y0,x1,y1);st.forEach((c,i)=>l.addColorStop(i/(st.length-1),c));return l};
+function rr(g,x,y,w,h,r,f,s,lw=2){g.beginPath();g.roundRect(x,y,w,h,r);if(f){g.fillStyle=f;g.fill()}if(s){g.strokeStyle=s;g.lineWidth=lw;g.stroke()}}
+const riv=(g,x,y)=>{g.fillStyle='#e8cf8a';g.beginPath();g.arc(x,y,2,0,7);g.fill();g.fillStyle='#0005';g.beginPath();g.arc(x+.7,y+.7,1.1,0,7);g.fill()};
+function gear(g,x,y,r,n,a,c){g.save();g.translate(x,y);g.rotate(a);g.beginPath();const w=Math.PI/n;
+  for(let i=0;i<n;i++){const b=i*2*w;[[r,b-w*.5],[r+6,b-w*.28],[r+6,b+w*.28],[r,b+w*.5]].forEach(([q,th],j)=>{const px=Math.cos(th)*q,py=Math.sin(th)*q;i||j?g.lineTo(px,py):g.moveTo(px,py)})}
+  g.closePath();g.fillStyle=c;g.fill();g.strokeStyle='#3a2a10';g.lineWidth=1.5;g.stroke();g.fillStyle='#2b2113';g.beginPath();g.arc(0,0,r*.7,0,7);g.fill();
+  g.strokeStyle=c;g.lineWidth=3.5;for(let i=0;i<3;i++){g.rotate(Math.PI/3);g.beginPath();g.moveTo(-r*.7,0);g.lineTo(r*.7,0);g.stroke()}g.fillStyle=c;g.beginPath();g.arc(0,0,r*.24,0,7);g.fill();g.restore()}
+function tube(g,x,y,w,h,c,en,t,k){g.save();rr(g,x,y,w,h,w/2.4,'#cfe8ff22','#cfe8ffaa');g.beginPath();g.roundRect(x+2,y+2,w-4,h-4,w/2.6);g.clip();
+  g.fillStyle=c;g.globalAlpha=.22+.5*en;g.fillRect(x,y+h*.22,w,h);g.globalAlpha=en;
+  for(let i=0;i<4;i++){const u=(t*.5+i/4+k*.3)%1;g.fillStyle='#fff';g.beginPath();g.arc(x+w*(.3+.4*((i*37)%10)/10),y+h-u*h,2,0,7);g.fill()}
+  if(en>.1){g.strokeStyle=c;g.lineWidth=2;g.beginPath();g.moveTo(x+w/2,y+6);for(let j=1;j<6;j++)g.lineTo(x+w/2+Math.sin(t*20+j*k+j*9)*w*.35,y+6+j*(h-12)/5);g.stroke()}
+  g.restore();rr(g,x-4,y-5,w+8,9,3,lin(g,0,y-5,0,y+4,BR));rr(g,x-4,y+h-4,w+8,9,3,lin(g,0,y+h-4,0,y+h+5,BR))}
+function drawMachine(g,t,en){g.clearRect(0,0,360,270);const a=t*3;
+  if(en>.05){const r=g.createRadialGradient(180,140,10,180,140,190);r.addColorStop(0,`rgba(255,200,90,${.28*en})`);r.addColorStop(1,'rgba(255,200,90,0)');g.fillStyle=r;g.fillRect(0,0,360,270)}
+  rr(g,40,198,260,58,8,lin(g,0,198,0,256,['#2f6b4f','#1c3f2f']),'#0008');rr(g,52,210,110,38,5,null,'#c9a45c');rr(g,178,210,110,38,5,null,'#c9a45c');g.fillStyle='#e8cf8a';g.beginPath();g.arc(150,229,4,0,7);g.arc(190,229,4,0,7);g.fill();
+  g.strokeStyle='#c46b3a';g.lineWidth=6;g.beginPath();g.moveTo(96,52);g.quadraticCurveTo(123,28,150,46);g.moveTo(240,78);g.lineTo(240,92);g.stroke();
+  tube(g,70,22,26,62,'#5cff8a',en,t,0);tube(g,150,8,36,76,'#ffd45c',en,t,1);
+  const sx=240,sy=48,gb=g.createRadialGradient(sx-8,sy-8,3,sx,sy,26);gb.addColorStop(0,`rgba(190,255,210,${.35+.6*en})`);gb.addColorStop(1,`rgba(40,150,90,${.25+.4*en})`);
+  g.fillStyle=gb;g.beginPath();g.arc(sx,sy,26,0,7);g.fill();g.strokeStyle='#d6f5ffaa';g.lineWidth=2;g.stroke();
+  if(en>.05){g.strokeStyle=`rgba(210,255,225,${en})`;g.lineWidth=1.5;for(let i=0;i<5;i++){const an=t*2+i*1.26;g.beginPath();g.moveTo(sx,sy);for(let j=1;j<4;j++){const d=an+Math.sin(t*9+i+j)*.4;g.lineTo(sx+Math.cos(d)*j*8,sy+Math.sin(d)*j*8)}g.stroke()}}
+  rr(g,sx-18,sy+22,36,10,3,lin(g,0,sy+22,0,sy+32,BR));
+  rr(g,40,84,260,118,14,lin(g,0,84,0,202,BR),'#3a2a10');rr(g,52,96,236,52,8,'#2b2113');
+  for(let x=52;x<=288;x+=26){riv(g,x,90);riv(g,x,196)}
+  [0,1,2].forEach(i=>{const y=99+i*16;rr(g,64,y,212,13,5,lin(g,0,y,0,y+13,ST));g.strokeStyle='#0003';g.lineWidth=1;const d=((t*40*(i%2?-1:1))%8+8)%8;for(let x=64+d;x<274;x+=8){g.beginPath();g.moveTo(x,y+1);g.lineTo(x,y+12);g.stroke()}});
+  rr(g,58,97,9,50,3,lin(g,58,0,67,0,BR));rr(g,273,97,9,50,3,lin(g,273,0,282,0,BR));
+  gear(g,76,174,17,10,a,'#d9a84a');gear(g,115,174,17,10,-a+Math.PI/10,'#c98d3a');gear(g,154,174,17,10,a,'#d9a84a');
+  const fa=a*.5;g.save();g.translate(28,150);g.rotate(fa);g.strokeStyle=lin(g,-30,0,30,0,BR);g.lineWidth=6;g.beginPath();g.arc(0,0,27,0,7);g.stroke();g.lineWidth=4;g.strokeStyle='#c9a45c';
+  for(let i=0;i<3;i++){g.rotate(Math.PI/3);g.beginPath();g.moveTo(-27,0);g.lineTo(27,0);g.stroke()}g.fillStyle='#e8cf8a';g.beginPath();g.arc(27,0,5,0,7);g.arc(0,0,7,0,7);g.fill();g.restore();
+  rr(g,182,152,108,44,6,'#2b2113','#c9a45c');
+  [[252,175,13],[277,175,10]].forEach(([x,y,r],i)=>{g.fillStyle='#f4efe0';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.strokeStyle='#c9a45c';g.lineWidth=2;g.stroke();
+    const an=-2.4+en*(1.5+.25*Math.sin(t*13+i*2))*(i?.8:1);g.strokeStyle='#b3261e';g.lineWidth=1.5;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(an)*(r-3),y+Math.sin(an)*(r-3));g.stroke()});
+  g.fillStyle='#e8cf8a';g.font='bold 9px monospace';g.fillText('$1000/s',190,190);
+  rr(g,304,96,20,52,3,lin(g,304,0,324,0,ST),'#0006');const hy=108+Math.sin(a*2)*12;g.strokeStyle='#cfd6dd';g.lineWidth=4;g.beginPath();g.moveTo(314,hy);g.lineTo(314,150);g.stroke();rr(g,303,hy-8,22,10,3,lin(g,0,hy-8,0,hy+2,BR),'#3a2a10');
+  if(en>.05)for(let i=0;i<3;i++){const u=(t*.4+i/3)%1;g.fillStyle=`rgba(235,240,245,${(1-u)*.35*en})`;g.beginPath();g.arc(322+Math.sin(u*6+i)*6,92-u*52,4+u*11,0,7);g.fill()}
+  rr(g,292,178,12,16,2,'#0b0f13');g.beginPath();g.moveTo(296,198);g.lineTo(354,208);g.lineTo(348,246);g.lineTo(296,238);g.closePath();g.fillStyle=lin(g,0,198,0,246,BR);g.fill();g.strokeStyle='#3a2a10';g.lineWidth=2;g.stroke();
+  for(let i=0;i<4;i++)rr(g,306+i*3,226-i*4,34,10,2,'#6fcf8d','#1d6b3a',1);
+  if(en>.05)for(let i=0;i<5;i++){const u=(t*.55+i/5)%1;g.save();g.globalAlpha=en*Math.min(1,u*8)*(1-Math.max(0,u-.85)*6.6);g.translate(300+u*40,186+u*22+u*u*12);g.rotate(u*.5);rr(g,-12,-6,24,12,2,'#7fd49a','#1d6b3a',1);g.fillStyle='#1d6b3a';g.font='bold 8px monospace';g.fillText('$',-2,3);g.restore()}
+  g.globalCompositeOperation='source-atop';g.fillStyle=`rgba(10,14,18,${(1-en)*.45})`;g.fillRect(0,0,360,270);g.globalCompositeOperation='source-over';
+  [['#ff4d4d',1-en],['#ffb03a',en*(.5+.5*Math.sin(t*4))],['#5cff8a',en]].forEach(([c,al],i)=>{const x=198+i*17;g.fillStyle='#10161d';g.beginPath();g.arc(x,163,6.5,0,7);g.fill();g.globalAlpha=Math.max(.12,al);g.shadowColor=c;g.shadowBlur=10*al;g.fillStyle=c;g.beginPath();g.arc(x,163,5,0,7);g.fill();g.globalAlpha=1;g.shadowBlur=0})}
+function drawVault(g,s,b,q){g.clearRect(0,0,360,270);const wa=b*2.6;
+  g.fillStyle=lin(g,0,0,0,270,['#3d3c38','#24231f']);g.fillRect(0,0,360,270);
+  [60,300].forEach(x=>{const r=g.createRadialGradient(x,6,2,x,6,80);r.addColorStop(0,'rgba(255,220,150,.45)');r.addColorStop(1,'rgba(255,220,150,0)');g.fillStyle=r;g.fillRect(x-80,0,160,90);g.fillStyle='#ffe3a3';g.fillRect(x-10,0,20,5)});
+  for(let r=0;r<10;r++){for(let c=0;c<3;c++)rr(g,3+c*11,18+r*22,10,19,1.5,'#8a7240','#3a2e14',1);for(let c=0;c<6;c++)rr(g,262+c*15,18+r*22,13,19,1.5,'#8a7240','#3a2e14',1)}
+  g.fillStyle='#4a4944';g.fillRect(0,252,360,18);g.strokeStyle='#0003';g.lineWidth=1;for(let x=-20;x<380;x+=12){g.beginPath();g.moveTo(x,252);g.lineTo(x+14,270);g.stroke()}
+  rr(g,34,20,224,236,10,lin(g,0,0,0,260,['#8d8b85','#5d5b56','#3f3e3a']),'#0009');for(let x=46;x<=246;x+=25){riv(g,x,28);riv(g,x,248)}for(let y=44;y<=240;y+=28){riv(g,40,y);riv(g,252,y)}
+  g.save();g.beginPath();g.rect(58,44,176,194);g.clip();g.fillStyle=lin(g,0,44,0,238,['#7a6a46','#2a2216','#1a150d']);g.fillRect(58,44,176,194);
+  for(let i=0;i<3;i++){const y=100+i*52;g.fillStyle='#b8903f';g.fillRect(58,y,176,4);g.fillStyle='#0006';g.fillRect(58,y+4,176,5)}
+  for(let k=0;k<q;k++){const y=204-Math.floor(k/4)*52,x=70+(k%4)*40;
+    if(k%2==0)for(let l=0;l<3;l++){rr(g,x,y-9-l*9,32,9,1.5,'#8fd3a1','#1d6b3a',1);g.fillStyle='#e8e4c8';g.fillRect(x+13,y-9-l*9,6,9)}
+    else[[0,0],[12,0],[6,-9]].forEach(([dx,dy])=>rr(g,x+dx,y-9+dy,18,9,2,lin(g,0,y-9+dy,0,y+dy,['#ffe27a','#d9a21c']),'#7a5a0c',1))}
+  g.restore();
+  const th=s*1.35,cs=Math.max(.04,Math.cos(th)),H=242;g.save();g.translate(H,0);g.scale(cs,1);g.translate(-H,0);
+  rr(g,50,36,192,210,8,lin(g,50,0,242,0,['#8b8a86','#bbb9b3','#74726d']),'#1a1a18');rr(g,58,44,176,194,6,null,'#c9a45c',4);
+  for(let i=0;i<5;i++)rr(g,52-16*b,64+i*38,16*b+10,10,3,lin(g,0,64+i*38,0,74+i*38,ST),'#0006',1);
+  [[56,52],[228,52],[56,232],[228,232]].forEach(([x,y])=>riv(g,x,y));gear(g,86,72,9,8,wa*2,'#d9b86a');gear(g,86,212,9,8,-wa*2,'#d9b86a');
+  g.save();g.translate(130,141);g.fillStyle='#2f2e2b';g.beginPath();g.arc(0,0,46,0,7);g.fill();g.strokeStyle='#c9a45c';g.lineWidth=5;g.stroke();g.rotate(wa);g.strokeStyle='#d9b86a';g.lineWidth=5;
+  for(let i=0;i<3;i++){g.rotate(Math.PI/3);g.beginPath();g.moveTo(-38,0);g.lineTo(38,0);g.stroke()}g.fillStyle='#e8cf8a';for(let i=0;i<6;i++){g.beginPath();g.arc(Math.cos(i*1.047)*38,Math.sin(i*1.047)*38,6,0,7);g.fill()}
+  g.beginPath();g.arc(0,0,10,0,7);g.fill();g.restore();
+  g.save();g.translate(208,141);g.fillStyle='#d9b86a';g.beginPath();g.arc(0,0,17,0,7);g.fill();g.strokeStyle='#6d5420';g.lineWidth=2;g.stroke();g.rotate(-wa*1.5);for(let i=0;i<12;i++){g.rotate(Math.PI/6);g.beginPath();g.moveTo(11,0);g.lineTo(15,0);g.stroke()}g.beginPath();g.moveTo(0,0);g.lineTo(0,-10);g.lineWidth=3;g.stroke();g.restore();
+  const lc=b>.5?'#ff4d4d':'#4de37a';g.fillStyle=lc;g.shadowColor=lc;g.shadowBlur=10;g.beginPath();g.arc(208,92,5,0,7);g.fill();g.shadowBlur=0;g.restore();
+  if(s>0)rr(g,H-192*cs-12*Math.sin(th),38,12*Math.sin(th),206,2,'#2f2e2b')}
+function loop2(now){const dt=Math.min(.05,(now-mlast)/1000);mlast=now;men+=((mrun?1:0)-men)*Math.min(1,dt*2.5);mt+=dt*men*(calm?.4:1);
+  const r=dt*1.1;if(vt==='open'){bl=mv(bl,0,r*1.4);if(bl<.03)sw=mv(sw,1,r)}else{sw=mv(sw,0,r);if(sw<.02)bl=mv(bl,vt==='locked'?1:0,r*1.4)}
+  if(vis.mc)drawMachine(mg,mt,men);if(vis.vc)drawVault(vg,sw,bl,Math.min(12,Math.floor(Math.log10(banked()+1)*1.5)));requestAnimationFrame(loop2)}
+requestAnimationFrame(loop2);
 /* ===== MONEY: $1,000 per active study second = $1 per millisecond ===== */
 const usd=n=>'$'+Math.floor(n).toLocaleString('en-US'),D=()=>Store.d;let earned=0,prevMs=0,counting=0,ac,mode='';
 const banked=()=>D().boxes.reduce((a,b)=>a+b.a,0),carry=()=>D().carry||0,tray=()=>Math.max(0,earned-banked()-carry());
@@ -251,14 +315,14 @@ $('count').onclick=()=>{if(counting)return;const target=carry();if(!target){$('c
   (function f(now){const k=Math.min(1,(now-t0)/1800);$('cnt').textContent=usd(target*(1-Math.pow(1-k,3)));
     if(k<1)requestAnimationFrame(f);else{clearInterval(tk);counting=0;$('cnt').textContent=usd(target);$('cmsg').textContent='Counted! Take it to the vault.';tick(1200)}})(t0)};
 /* vault: open / closed / locked */
-function vault(){const v=D().vs||'open';$('vw').className='vw '+v;$('vclose').hidden=v!=='open';$('vopen').hidden=v!=='closed';$('vlock').hidden=v!=='closed';$('vunlock').hidden=v!=='locked';$('inside').hidden=v!=='open';
+function vault(){const v=D().vs||'open';if(!vinit){vinit=1;sw=v==='open'?1:0;bl=v==='locked'?1:0}vt=v;$('vclose').hidden=v!=='open';$('vopen').hidden=v!=='closed';$('vlock').hidden=v!=='closed';$('vunlock').hidden=v!=='locked';$('inside').hidden=v!=='open';
   if(!mode)$('vcode').hidden=true;$('vstate').textContent=v==='open'?'Door open. Put your money inside.':v==='closed'?'Door closed, not locked.':'Door locked.'}
 const setV=v=>{D().vs=v;Store.save();vault()},pad2=m=>{mode=m;$('vcode').hidden=false;$('code').value='';$('code').placeholder=m==='set'?'Choose 4 digits':'Enter code';$('vmsg').textContent=''};
 $('vclose').onclick=()=>setV('closed');$('vopen').onclick=()=>setV('open');$('vlock').onclick=()=>pad2('set');$('vunlock').onclick=()=>pad2('enter');
 $('vok').onclick=()=>{const v=$('code').value;if(!/^\d{4}$/.test(v)){$('vmsg').textContent='Use exactly 4 digits';return}
   if(mode==='set'){D().code=v;mode='';setV('locked')}else if(v===D().code){mode='';setV('open')}else{$('vmsg').textContent='Wrong code';return}$('code').value=''};
 $('vforgot').onclick=()=>{let n=10;const t=setInterval(()=>{$('vmsg').textContent='Resetting the lock in '+n+'s...';if(!n--){clearInterval(t);D().code='';mode='';setV('closed')}},1000)};
-function money(){earned=App.activeMs();const run=earned>prevMs;prevMs=earned;$('mach').classList.toggle('run',run);
+function money(){earned=App.activeMs();const run=earned>prevMs;prevMs=earned;mrun=run;
   $('rate').textContent=run?'RUNNING: +$1,000 every second':'Idle. Study in your study app to run the machine.';$('tray').textContent=usd(tray());$('bag').textContent=usd(carry())}
 function poll(){try{App.checkReset()}catch(e){}let log={};try{log=JSON.parse(App.log())}catch(e){}snap(ymd());records(log)}
 const pg=$('pager'),tabs=document.querySelectorAll('nav button');
