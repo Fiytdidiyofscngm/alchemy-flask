@@ -11,7 +11,7 @@ jobs:
           cp app-build.gradle app/build.gradle
           cp AndroidManifest.xml app/src/main/
           cp MainActivity.java FollowService.java $J/
-          cp index.html machine.jpg vault.jpg app/src/main/assets/
+          cp index.html app/src/main/assets/
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
