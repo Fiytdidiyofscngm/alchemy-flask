@@ -12,6 +12,7 @@ jobs:
           cp AndroidManifest.xml app/src/main/
           cp MainActivity.java FollowService.java $J/
           cp index.html app/src/main/assets/
+          cp fish*.png app/src/main/assets/ 2>/dev/null || true
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
