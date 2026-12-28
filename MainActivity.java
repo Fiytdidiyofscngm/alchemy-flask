@@ -50,6 +50,11 @@ public class MainActivity extends Activity {
     ed.apply();
     if (!prev.isEmpty() && !watching()) stopService(new Intent(this, FollowService.class));
   }
+  @JavascriptInterface public String fishState() {
+    if (!armed()) FollowService.fish(s, false);
+    int hr = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY);
+    return s.getFloat("fh", 100f) + "," + s.getInt("fd", 0) + "," + ((hr >= 9 && hr < 13) ? 1 : 0);
+  }
   @JavascriptInterface public int runSec() { return (int) (s.getLong("run", 0) / 1000); }
   @JavascriptInterface public String log() {
     try {
