@@ -13,6 +13,28 @@ public class FollowService extends Service {
   final Handler h = new Handler(Looper.getMainLooper());
   SharedPreferences s; TextView strip; String front = ""; long last, query, dms, run; boolean was;
   public IBinder onBind(Intent i) { return null; }
+  /* fish health: only 9 AM to 1 PM. Not studying: 100 to 0 in 60 min. Studying: 0 to 100 in 40 min. */
+  static void fish(SharedPreferences s, boolean st) {
+    long now = System.currentTimeMillis(), last = s.getLong("fts", now);
+    float h = s.getFloat("fh", 100f); int fd = s.getInt("fd", 0);
+    if (now - last > 3 * 86400000L) last = now - 3 * 86400000L;
+    java.util.Calendar c = java.util.Calendar.getInstance();
+    c.setTimeInMillis(last); c.set(java.util.Calendar.MINUTE, 0); c.set(java.util.Calendar.SECOND, 0); c.set(java.util.Calendar.MILLISECOND, 0); c.set(java.util.Calendar.HOUR_OF_DAY, 9);
+    while (true) {
+      long ws = c.getTimeInMillis(), we = ws + 4 * 3600000L;
+      if (ws > now) break;
+      long a = Math.max(last, ws), b = Math.min(now, we);
+      if (b > a && h > 0) {
+        float sec = (b - a) / 1000f;
+        if (st) h = Math.min(100f, h + sec * 100f / 2400f);
+        else { h = Math.max(0f, h - sec * 100f / 3600f); if (h <= 0) fd++; }
+      }
+      c.add(java.util.Calendar.DAY_OF_MONTH, 1);
+    }
+    int hr = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY);
+    if (hr < 9 || hr >= 13) h = 100f;
+    s.edit().putFloat("fh", h).putInt("fd", fd).putLong("fts", now).apply();
+  }
   public void onCreate() {
     s = getSharedPreferences("t", 0);
     NotificationManager n = getSystemService(NotificationManager.class);
@@ -72,6 +94,7 @@ public class FollowService extends Service {
     s.edit().putLong("run", run).apply();
     if (watch && awake && s.getStringSet("dpk", new HashSet<String>()).contains(front)) dms += mono - last; else dms = 0;
     last = mono; was = on;
+    fish(s, on);
 
     if (armed) {
       s.edit().putLong("ms", ms).apply();
