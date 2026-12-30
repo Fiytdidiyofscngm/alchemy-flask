@@ -240,7 +240,7 @@ function records(log){const days=[...new Set([...Object.keys(log),...Object.keys
   $('rlist').innerHTML=days.map(d=>{const v=log[d]||{},s=v.s||0,sn=Store.d.snaps[d];
     return `<div class="rec">${sn?`<img src="${sn.img}" alt="Flask ${sn.pct}% full">`:'<div class="noimg"></div>'}<div><b>${new Date(d+'T12:00').toLocaleDateString('en',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</b><br>${Math.floor(s/3600)}h ${Math.floor(s/60)%60}m studied<br>Flask ${sn?sn.pct:0}% full<br>${v.p||0} pauses</div></div>`}).join('')||'<p>No records yet. Start the timer, then study in your study app.</p>'}
 
-/* ===== FISH BOWL: health 100 -> 0 in 60 min without study (9 AM to 1 PM only); +100 per 40 min of study ===== */
+/* ===== FISH BOWL: health 100 -> 0 in 60 min without study (9 AM to 1 AM only); +100 per 40 min of study ===== */
 const vis={},io2=new IntersectionObserver(es=>es.forEach(e=>vis[e.target.id]=e.isIntersecting)),fcv=$('fc'),fg=fcv.getContext('2d');
 fcv.width=360*dpr;fcv.height=300*dpr;fg.scale(dpr,dpr);io2.observe(fcv);
 let fh=100,fprev=100,fd=0,fwin=0,hv=1,ft=0,dirS=1,fl=performance.now(),fsel=Math.min(23,Store.d.sp||0);
@@ -323,7 +323,7 @@ function floop(now){const dt=Math.min(.05,(now-fl)/1000);fl=now;hv+=(fh/100-hv)*
 function drawChip(i){const c=$('fsp').children[i];if(!c)return;const g=c.firstChild.getContext('2d');g.clearRect(0,0,64,44);drawAny(g,i,32,22,.6,1,0,1,0,false)}
 function fishPoll(){let s=[100,0,0];try{s=App.fishState().split(',').map(Number)}catch(e){}fprev=fh;fh=s[0];fd=s[1];fwin=s[2];
   $('fbar').firstChild.style.width=Math.max(0,fh)+'%';
-  $('fst').textContent=!fwin?'Your fish is relaxing. The challenge runs from 9 AM to 1 PM.':fh<=0?'Your fish died. It will be back to normal at 1 PM.':fh>fprev+.01?'Studying! Your fish is slowly recovering.':'Study now! Without study your fish has about '+Math.ceil(fh/100*60)+' min left.';
+  $('fst').textContent=!fwin?'Your fish is relaxing. The challenge runs from 9 AM to 1 AM.':fh<=0?'Your fish died. It will be back to normal at 1 AM.':fh>fprev+.01?'Studying! Your fish is slowly recovering.':'Study now! Without study your fish has about '+Math.ceil(fh/100*60)+' min left.';
   $('fdt').textContent='Times your fish has died: '+fd}
 function fishInit(){const box=$('fsp');SPX.forEach((sp,i)=>{const b=document.createElement('button');b.innerHTML='<canvas width="64" height="44"></canvas><div>'+sp.n+'</div>';b.className=i===fsel?'on':'';
   b.onclick=()=>{fsel=i;Store.d.sp=i;Store.save();[...box.children].forEach((c,j)=>c.classList.toggle('on',j===i))};box.append(b);drawChip(i)});fishPoll();setInterval(fishPoll,1000);requestAnimationFrame(floop)}
